@@ -1,34 +1,17 @@
-# Caminhos da Bíblia 2.0
+# Jornada Bíblica 3.1.0
 
-114 jornadas jogáveis. As cinco originais mantêm seu progresso. A expansão
-adiciona 109 histórias em seis regiões. Cada região começa com uma jornada
-disponível. As demais abrem conforme você avança naquela região.
+Jogue de Gênesis a Apocalipse, desbloqueie novas etapas e leia a Bíblia completa no próprio jogo. A campanha tem 330 missões principais, cinco por livro, além dos desafios extras.
 
-- **Jornada:** o mapa original e os seletores das regiões novas.
-- **Conquistas:** álbum das jornadas concluídas.
-- **Bíblia:** Bíblia Livre completa (66 livros), capas ilustradas, filtros
-  por Testamento, busca por livro ou referência, grade de capítulos,
-  texto selecionável por versículo e retomada da leitura.
-- **Narração:** toque num versículo para escolher onde começar. O leitor
-  oferece pausa, retomada, parada e velocidade. A voz vem do navegador
-  ou do aparelho. A disponibilidade offline da voz depende do aparelho.
+## Publicação no GitHub Pages
 
-## Jogar e publicar
+1. Extraia o ZIP. Envie **todo o conteúdo extraído** para a raiz da branch publicada do repositório `jornada-biblica`. O arquivo `index.html` fica diretamente na raiz.
+2. Inclua `index.html`, `style.css`, todos os arquivos `.js` (inclusive `sw.js`), `manifest.webmanifest`, os arquivos Markdown e a pasta `assets/` inteira, com `assets/capas/`, ícones e a capa de compartilhamento.
+3. Configure o GitHub Pages para publicar a raiz da branch escolhida. O endereço configurado no cartão é [https://caminhosdabiblia.github.io/jornada-biblica/](https://caminhosdabiblia.github.io/jornada-biblica/). Compartilhe esse endereço após a publicação.
 
-1. Para experimentar no computador, extraia o ZIP e abra index.html.
-2. Para atualizar o jogo publicado, envie o conteúdo de Caminhos_da_Biblia_v2
-   para a raiz do repositório CaminhosdaBiblia/Caminhos_da_Biblia na branch
-   publicada, em um único commit. Inclua assets/capas com seus 66 arquivos.
-3. Aguarde o GitHub Pages publicar. Feche as janelas e abas do jogo,
-   reabra online e, se ainda aparecer 5 missões, repita o fechamento uma
-   vez para permitir a ativação do novo cache. Não limpe os dados do site
-   se quiser manter o progresso.
-4. O funcionamento offline depende da preparação inicial do cache por
-   HTTPS ou localhost. Os textos e as imagens estão no próprio pacote.
+Para experimentar localmente, abra `index.html` no navegador. O cache offline é preparado no primeiro acesso online por HTTPS ou localhost. A narração depende das vozes disponíveis no aparelho.
+
+O progresso da campanha, a posição de leitura e as preferências continuam usando as chaves anteriores. Para reutilizar o progresso, acesse o novo endereço no mesmo navegador, perfil e domínio.
 
 ## Créditos
 
-Projeto de NetGames Mundial, conhecido como Jose Willame. As capas de
-livros vêm da Biblioteca Bíblica e são reaproveitadas nas novas jornadas.
-As passagens usam a Bíblia Livre (BLIVRE), edição Textus Receptus 2018.2.0.
-Veja LICENCA-BIBLIA-LIVRE.md para créditos e licença do texto.
+Projeto de NetGames Mundial, conhecido como Jose Willame. As capas de livros vêm da Biblioteca Bíblica. As passagens usam a Bíblia Livre (BLIVRE), edição Textus Receptus 2018.2.0. Consulte [LICENCA-BIBLIA-LIVRE.md](LICENCA-BIBLIA-LIVRE.md).

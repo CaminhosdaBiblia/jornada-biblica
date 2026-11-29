@@ -379,9 +379,7 @@ function home() {
     hero.append(section.firstElementChild);
     section.append(hero);
     const next=nextInRegion(selectedRegion()) || nextMission();
-    section.append(button(progress.completed.length?'Continuar jornada':'Começar jornada',()=>{
-        location.hash=next?'missao/'+next.key:'jornada';
-    },'btn home-primary'));
+    const journeyCard=node('div','','home-journey-card');
     const summary=node('section','','home-progress');
     const meter=node('progress');
     const completed=mainCampaign.filter(m=>progress.completed.includes(m.key)).length;
@@ -389,10 +387,10 @@ function home() {
     meter.setAttribute('aria-label','Progresso da jornada');
     summary.append(node('p',completed+' de '+mainCampaign.length+' missões'),meter);
     if (next) {
-        const card=button('',()=>{location.hash='missao/'+next.key;},'campaign-tile home-next');
+        const card=node('div','','campaign-tile home-next');
         const info=node('span');
         info.append(node('small','Próxima missão'),node('strong',next.name));
-        card.append(missionImage(next),info);section.append(card);
+        card.append(missionImage(next),info);journeyCard.append(card);
     }
     const shortcuts=node('div','','compact-shortcuts');
     shortcuts.append(
@@ -401,7 +399,10 @@ function home() {
         shortcut('Expedição',shortcutIcons.map,()=>{location.hash='expedicao';}),
         shortcut('Diário',shortcutIcons.note,()=>{location.hash='diario';})
     );
-    section.append(summary,shortcuts);
+    journeyCard.append(summary,button(
+        next ? (progress.completed.length?'Continuar jornada':'Começar jornada') : 'Ver jornada',
+        ()=>{location.hash=next?'missao/'+next.key:'jornada';},'btn home-primary'));
+    section.append(journeyCard,shortcuts);
 }
 function album() {
     const section = panel('Álbum da Jornada');

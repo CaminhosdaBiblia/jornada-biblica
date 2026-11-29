@@ -1,4 +1,4 @@
-const gameVersion='3.7.0';
+const gameVersion='3.8.0';
 const preferencesKey='caminhos-preferencias';
 let gamePreferences={narration:true,reducedMotion:false};
 try { gamePreferences={...gamePreferences,...JSON.parse(localStorage.getItem(preferencesKey))}; } catch {}
@@ -64,8 +64,12 @@ function settingsView() {
     const meter=node('progress');
     meter.value=completed;meter.max=mainCampaign.length;
     meter.setAttribute('aria-label','Progresso da campanha');
-    banner.append(section.firstChild,node('p',completed+' de '+mainCampaign.length+' missões'),meter);
-    const openProgress=button('Meu progresso',()=>{location.hash='conquistas';},'settings-link');
+    banner.append(section.firstChild);
+    const openProgress=button('',()=>{location.hash='conquistas';},'settings-link');
+    const progressInfo=node('span','','settings-progress');
+    progressInfo.append(node('strong','Meu progresso'),
+        node('small',completed+' de '+mainCampaign.length+' missões'),meter);
+    openProgress.append(progressInfo);
     openProgress.dataset.icon='✦';
     section.append(banner,openProgress);
     const preferences=node('section','','settings-group');
@@ -110,4 +114,5 @@ function settingsView() {
     about.firstChild.className='settings-row settings-action';
     about.firstChild.dataset.icon='ⓘ';
     controls.append(about);
+    section.append(node('footer','Versão '+gameVersion,'settings-version'));
 }

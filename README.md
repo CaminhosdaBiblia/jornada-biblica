@@ -66,3 +66,8 @@ Após a publicação, confira Ajustes > Verificar atualizações no jogo.
 - Biblioteca bíblica com atalhos ilustrados, filtros curtos e galeria com rolagem própria.
 - Início compacto com arte adaptável, próxima missão, progresso e atalhos.
 - Cabeçalho e navegação sempre visíveis, com rolagem interna em Orações, Caderno e Conquistas.
+
+## Versão 3.8.0
+
+- Início com próxima missão, progresso e ação de continuar em um cartão, seguido pelos quatro atalhos em duas linhas.
+- Ajustes com banner baixo, progresso no próprio cartão, preferências e aplicativo em pergaminho e versão no rodapé.

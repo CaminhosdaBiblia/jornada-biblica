@@ -35,6 +35,7 @@ function bibleHref(key, chapter, verse=1) {
 function readerLibrary() {
     const section = panel('Bíblia da Jornada');
     const toolbar = node('div','', 'controls');
+    toolbar.append(button('Meu caderno',()=>{location.hash='caderno';},'btn secondary'));
     toolbar.append(button('Continuar leitura',()=>{
         location.hash = bibleHref(readerState.book,readerState.chapter,readerState.verse);
     }));
@@ -110,7 +111,8 @@ function chapterView(book,chapter,requestedVerse) {
     const text=node('article','','reader-text');
     const available=new Map();
     for (const [number,value] of verses) {
-        const row=button('',()=>selectVerse(number),'reader-verse');
+        const row=button('',()=>{selectVerse(number);verseTools(book,chapter,number,value,row);},'reader-verse');
+        row.dataset.mark=notebook[[book.key,chapter,number].join('/')]?.color||'';
         row.append(node('strong',String(number)),node('span',value));
         available.set(number,row);text.append(row);
     }

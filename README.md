@@ -15,3 +15,14 @@ O progresso da campanha, a posição de leitura e as preferências continuam usa
 ## Créditos
 
 Projeto de NetGames Mundial, conhecido como Jose Willame. As capas de livros vêm da Biblioteca Bíblica. As passagens usam a Bíblia Livre (BLIVRE), edição Textus Receptus 2018.2.0. Consulte [LICENCA-BIBLIA-LIVRE.md](LICENCA-BIBLIA-LIVRE.md).
+
+## Versão 3.2.0
+
+Toque em um versículo para destacar, anotar, favoritar, copiar ou compartilhar.
+Acesse Meu caderno pela aba Bíblia e Revisar missões pela aba Conquistas.
+As revisões são treinos e não alteram os desbloqueios da campanha.
+O caderno e o progresso são salvos neste navegador.
+
+Para publicar o pacote completo, extraia o ZIP e envie o conteúdo para a
+raiz de CaminhosdaBiblia/jornada-biblica. Aguarde o GitHub Pages e use
+Ajustes > Verificar atualizações no jogo. Preserve os dados do navegador.

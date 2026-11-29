@@ -100,3 +100,24 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .book-cover[data-mission-art="5"]{background-size:100% 100%,400% 100%}
 
 .region-select:focus-visible{outline:3px solid #fff0ad;outline-offset:3px}
+
+/* Caderno, marcações e revisão */
+.verse-tools{padding:8px;border:1px solid #bc9254;border-radius:10px;background:#203d2a;color:#fff0b9;margin:5px 0}
+.verse-tool-actions,.verse-palette{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.verse-palette[hidden],.verse-note[hidden]{display:none}
+.verse-tools .small{font-size:.82rem;padding:4px 7px;min-height:38px}
+.verse-tools textarea{display:block;width:100%;margin:5px 0;padding:8px;background:#fff1cc;color:#2e2217;font:inherit}
+.verse-tools p:empty{display:none}
+[data-mark=amarelo]{--journal-mark:#ffeb99}
+[data-mark=rosa]{--journal-mark:#f8bfd1}
+[data-mark=lilas]{--journal-mark:#e6cafa}
+[data-mark=laranja]{--journal-mark:#fbd0a5}
+[data-mark=verde]{--journal-mark:#d2e8af}
+.reader-verse[data-mark]:not([data-mark=""]){background:var(--journal-mark)}
+.verse-palette [data-mark]{background:var(--journal-mark)}
+.verse-tools [aria-pressed=true],.panel .controls [aria-pressed=true]{outline:2px solid #ffe398;outline-offset:-3px}
+.journal-list,.review-card{display:grid;gap:10px;margin-top:12px}
+.journal-card{width:100%;text-align:left;border-inline-start-color:var(--journal-mark,#b78a4e);border-inline-start-width:9px}
+.journal-card strong,.journal-card span{display:block;overflow-wrap:anywhere}
+.journal-card span{margin-top:5px;font-weight:400}
+.review-card .hero{margin-top:0}

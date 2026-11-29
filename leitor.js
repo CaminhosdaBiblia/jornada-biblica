@@ -1,0 +1,187 @@
+const readerKey = 'caminhos-biblia-leitor-v2';
+let readerState = {book:'genesis',chapter:1,verse:1,rate:1};
+try {
+    const old = JSON.parse(localStorage.getItem(readerKey));
+    if (old && typeof old === 'object') readerState = {...readerState,...old};
+} catch {}
+function saveReader() {
+    try { localStorage.setItem(readerKey,JSON.stringify(readerState)); } catch {}
+}
+function bookCover(key) {
+    const cover = node('span','', 'book-cover');
+    cover.setAttribute('aria-hidden','true');
+    cover.style.backgroundImage = 'url("./assets/capas/' + key + '.webp")';
+    return cover;
+}
+function missionImage(mission) {
+    if (mission.art) return art(mission.art);
+    return bookCover(mission.cover);
+}
+function missionHero(mission) {
+    const frame = node('div','', 'hero');
+    frame.append(missionImage(mission));
+    return frame;
+}
+const readerNormalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+function bibleHref(key, chapter, verse=1) {
+    return '#biblia/'+key+'/'+chapter+'/'+verse;
+}
+function readerLibrary() {
+    const section = panel('Bíblia da Jornada');
+    const toolbar = node('div','', 'controls');
+    toolbar.append(button('Continuar leitura',()=>{
+        location.hash = bibleHref(readerState.book,readerState.chapter,readerState.verse);
+    }));
+    const search = node('input');
+    search.type='search';search.placeholder='Buscar livro ou referência';
+    search.setAttribute('aria-label','Buscar livro ou referência');
+    toolbar.append(search);section.append(toolbar);
+    const filters = node('div','', 'controls inline library-filters');
+    const results = node('div','', 'book-gallery');
+    const feedback = node('p','', 'feedback');
+    feedback.setAttribute('role','status');
+    let testament = '';
+    for (const [value,label] of [['','Todos'],['old','Antigo Testamento'],['new','Novo Testamento']]) {
+        const filter = button(label,()=>{
+            testament=value;
+            for(const item of filters.children) item.setAttribute('aria-pressed',String(item===filter));
+            display();
+        },'btn secondary');
+        filter.setAttribute('aria-pressed',String(!value));
+        filters.append(filter);
+    }
+    function display() {
+        results.replaceChildren();
+        const query = readerNormalize(search.value);
+        const ref = /^(.+?)\s+(\d+)(?::(\d+))?$/.exec(query);
+        for (const book of bibleBooks) {
+            if(ref) {
+                const chapter=Number(ref[2]),verse=Number(ref[3]||1);
+                if (readerNormalize(book.label)!==ref[1] || !bibleText[book.key][chapter-1]?.some(([n])=>n===verse)) continue;
+                results.append(button(book.label+' '+chapter+':'+verse,()=>{location.hash=bibleHref(book.key,chapter,verse);}));
+                continue;
+            }
+            if ((testament && book.testament!==testament) || !readerNormalize(book.label).includes(query)) continue;
+            const card = button('',()=>{location.hash='#biblia/'+book.key;},'book-tile');
+            card.append(bookCover(book.key),node('strong',book.label));
+            results.append(card);
+        }
+        feedback.textContent = results.childElementCount ? '' : 'Nenhum livro ou referência encontrado.';
+    }
+    search.addEventListener('input',display);
+    section.append(filters,feedback,results);display();
+}
+function chapterList(book) {
+    const section = panel(book.label);
+    const frame=node('div','','hero');frame.append(bookCover(book.key));section.append(frame);
+    section.append(node('h2','Capítulos'));
+    const list=node('div','','chapter-grid');
+    for (let chapter=1;chapter<=book.chapters;chapter++) {
+        const item=button(String(chapter),()=>{location.hash=bibleHref(book.key,chapter);},'small');
+        item.setAttribute('aria-label',book.label+' capítulo '+chapter);
+        list.append(item);
+    }
+    section.append(list);
+}
+function chapterView(book,chapter,requestedVerse) {
+    const verses = bibleText[book.key][chapter-1];
+    if (!verses) {chapterList(book);return;}
+    const section = panel(book.label+' '+chapter);
+    section.classList.add('bible-reader');
+    const bookMenu = node('div','','controls inline');
+    bookMenu.append(button('Todos os livros',()=>{location.hash='#biblia';},'btn secondary'),
+        button('Escolher capítulo',()=>{location.hash='#biblia/'+book.key;},'btn secondary'));
+    section.append(bookMenu);
+    const frame=node('div','','hero reader-cover');frame.append(bookCover(book.key));section.append(frame);
+    const player=node('section','','reader-player');
+    const commands=node('div','','controls inline');
+    const speed=node('select');
+    speed.setAttribute('aria-label','Velocidade da narração');
+    for (const rate of [.75,1,1.25,1.5]) speed.add(new Option(rate+'×',String(rate)));
+    speed.value=String([.75,1,1.25,1.5].includes(readerState.rate)?readerState.rate:1);
+    const status=node('p','','feedback');
+    status.setAttribute('role','status');
+    const text=node('article','','reader-text');
+    const available=new Map();
+    for (const [number,value] of verses) {
+        const row=button('',()=>selectVerse(number),'reader-verse');
+        row.append(node('strong',String(number)),node('span',value));
+        available.set(number,row);text.append(row);
+    }
+    let current=available.has(Number(requestedVerse))?Number(requestedVerse):verses[0][0];
+    let speaking=false,paused=false,ticket=0;
+    const synthesis=window.speechSynthesis;
+    const play=button('Ouvir capítulo',()=>{
+        if (paused) {synthesis.resume();paused=false;reflectPlayer();return;}
+        if (speaking) {synthesis.pause();paused=true;reflectPlayer();return;}
+        narrate(verses.findIndex(([n])=>n===current));
+    });
+    const stop=button('Parar',()=>stopAudio(),'btn secondary');
+    speed.addEventListener('change',()=>{
+        readerState.rate=Number(speed.value);saveReader();
+        if (speaking) narrate(verses.findIndex(([n])=>n===current));
+    });
+    commands.append(play,stop,speed);
+    player.append(commands,status);
+    section.append(player,text);
+    const navigation = node('div','','controls inline');
+    const previous=button('← Capítulo anterior',()=>moveChapter(-1),'btn secondary');
+    const next=button('Próximo capítulo →',()=>moveChapter(1),'btn secondary');
+    previous.disabled=chapter===1;next.disabled=chapter===book.chapters;
+    navigation.append(previous,next);
+    section.append(navigation);
+    const license=node('a','Bíblia Livre · Créditos e licença');
+    license.href='./LICENCA-BIBLIA-LIVRE.md';section.append(license);
+    function moveChapter(delta) {location.hash=bibleHref(book.key,chapter+delta);}
+    function reflectPlayer() {
+        play.textContent=paused?'Continuar narração':speaking?'Pausar':'Ouvir capítulo';
+        play.disabled=!synthesis||typeof SpeechSynthesisUtterance==='undefined';
+        stop.disabled=!speaking;
+        speed.disabled=play.disabled;
+        status.textContent=play.disabled?'Seu navegador não disponibiliza narração.':'Versículo '+current+' · '+(paused?'Pausado':speaking?'Narrando':'Pronto para ouvir');
+    }
+    function stopAudio() {
+        ++ticket;speaking=false;paused=false;synthesis?.cancel();reflectPlayer();
+    }
+    function selectVerse(number,follow=false) {
+        const active=available.get(number);
+        if (!active) return;
+        if (speaking&&!follow) stopAudio();
+        available.get(current)?.removeAttribute('aria-current');
+        current=number;active.setAttribute('aria-current','true');
+        readerState={...readerState,book:book.key,chapter,verse:number};saveReader();
+        reflectPlayer();
+        if (follow) active.scrollIntoView({block:'nearest'});
+    }
+    function narrate(index) {
+        stopAudio();
+        const run=ticket;
+        speaking=true;
+        function speakVerse(at) {
+            if (run!==ticket||!section.isConnected) return;
+            if (at>=verses.length) {speaking=false;paused=false;reflectPlayer();return;}
+            const [number,verse]=verses[at];
+            selectVerse(number,true);
+            const speech=new SpeechSynthesisUtterance(verse);
+            speech.lang='pt-BR';speech.rate=Number(speed.value);
+            const voices=synthesis.getVoices();
+            speech.voice=voices.find(item=>/^pt[-_]BR$/i.test(item.lang)&&item.localService)||
+                voices.find(item=>/^pt[-_]BR$/i.test(item.lang))||null;
+            speech.onend=()=>speakVerse(at+1);
+            speech.onerror=()=>{
+                if (run!==ticket||!section.isConnected)return;
+                stopAudio();status.textContent='Não foi possível narrar com a voz selecionada pelo aparelho.';
+            };
+            synthesis.speak(speech);
+        }
+        speakVerse(index);
+    }
+    selectVerse(current);
+    if (current!==verses[0][0]) requestAnimationFrame(()=>available.get(current)?.scrollIntoView({block:'center'}));
+}
+function openBible(bookKey,chapter,verse) {
+    const book=bibleBooks.find(item=>item.key===bookKey);
+    if (!book) readerLibrary();
+    else if (!chapter) chapterList(book);
+    else chapterView(book,Number(chapter),verse);
+}

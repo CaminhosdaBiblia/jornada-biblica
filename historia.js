@@ -45,14 +45,3 @@ const missions = [
         explanation:'Salmos descreve o Senhor como pastor. Em João, Jesus se apresenta como o bom pastor que dá a vida pelas ovelhas.'
     }
 ];
-
-const scripture = {
-    "genesis/6/14": "Faze-te uma arca de madeira de gôfer: farás aposentos na arca e a selarás com betume por dentro e por fora.",
-    "genesis/7/17": "E foi o dilúvio quarenta dias sobre a terra; e as águas cresceram, e levantaram a arca, e se elevou sobre a terra.",
-    "genesis/9/13": "Meu arco porei nas nuvens, o qual será por sinal de aliança entre mim e a terra.",
-    "exodo/14/22": "Então os filhos de Israel entraram por meio do mar em seco, tendo as águas como muro à sua direita e à sua esquerda;",
-    "esther/2/17": "E o rei amou a Ester mais que todas as mulheres, e alcançou diante dele favor e benevolência mais que todas as virgens; e ele pôs a coroa real em sua cabeça, e a fez rainha em lugar de Vasti.",
-    "atos/16/12": "E dali a Filipos, que é a primeira cidade desta parte da Macedônia, [e é] uma colônia; e estivemos naquela cidade [por] alguns dias.",
-    "salmos/23/1": "Salmo de Davi:O SENHOR é meu pastor, nada me faltará.",
-    "joao/10/11": "Eu sou o bom Pastor; o bom Pastor dá sua vida pelas ovelhas."
-};

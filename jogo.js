@@ -49,7 +49,10 @@ function showReading(mission) {
     const content = document.getElementById('reading-content');
     content.replaceChildren(node('h2','Leitura bíblica'));
     for (const ref of [mission.ref, ...(mission.extra || [])]) {
-        content.append(node('strong',refLabel(ref)),node('blockquote',scripture[[ref[0],ref[2],ref[3]].join('/')]));
+        const text = bibleText[ref[0]][ref[2]-1].find(([n])=>n===ref[3])[1];
+        const chapterLink = node('a','Abrir '+refLabel(ref,false)+' completo');
+        chapterLink.href = bibleHref(ref[0],ref[2],ref[3]);
+        content.append(node('strong',refLabel(ref)),node('blockquote',text),chapterLink);
     }
     content.append(node('p','Bíblia Livre (BLIVRE), Textus Receptus 2018.2.0.'));
     const credit = node('a','Créditos e licença');
@@ -59,12 +62,13 @@ function showReading(mission) {
     if (!reading.open) reading.showModal();
 }
 function unlocked(index) {
-    return index === 0 || progress.completed.includes(missions[index - 1].key);
+    const previous=missions[index-1];
+    return !previous || (index>=5 && previous.region!==missions[index].region) || progress.completed.includes(previous.key);
 }
 function nextMission() {
     return missions.find((mission,index) => unlocked(index) && !progress.completed.includes(mission.key));
 }
-function mapView() {
+function mapView(regionKey) {
     const section = panel('Mapa da jornada');
     section.firstChild.classList.add('bar-title','parchment');
     const map = node('div','', 'map');
@@ -77,7 +81,7 @@ function mapView() {
     trail.append(path);map.append(trail);
     const positions = [[30,19],[65,34],[35,52],[68,70],[36,87]];
     const next = nextMission();
-    missions.forEach((mission,index) => {
+    missions.slice(0,5).forEach((mission,index) => {
         const complete = progress.completed.includes(mission.key);
         const control = button('',()=>{location.hash = 'missao/' + mission.key;},'node');
         control.style.left = positions[index][0]+'%';control.style.top = positions[index][1]+'%';
@@ -90,11 +94,41 @@ function mapView() {
         map.append(control);
     });
     section.append(map);
+    const regions = [...new Set(missions.slice(5).map(mission=>mission.region))];
+    const region = regions[Number(regionKey)] || next?.region;
+    section.append(node('h2','Jornadas da expansão'));
+    const tabs=node('div','','controls inline');
+    const list=node('div','','campaign-list');
+    const renderRegion = name => {
+        list.replaceChildren();
+        for (const item of tabs.children) item.setAttribute('aria-pressed',String(item.textContent===name));
+        missions.forEach((mission,index)=>{
+            if (index<5||mission.region!==name) return;
+            const complete=progress.completed.includes(mission.key);
+            const card=button('',()=>{location.hash='missao/'+mission.key;},'campaign-tile');
+            card.disabled=!unlocked(index);
+            card.append(bookCover(mission.cover));
+            const label=node('span');
+            label.append(node('strong',mission.name),
+                node('small',(index+1)+' · '+(complete?'Concluída':card.disabled?'Bloqueada':mission.mode)));
+            card.append(label);
+            list.append(card);
+        });
+    };
+    regions.forEach((name,index)=>{
+        const tab=button(name,()=>{
+            history.replaceState(null,'','#jornada/'+index);
+            renderRegion(name);
+        },'btn secondary');
+        tabs.append(tab);
+    });
+    section.append(tabs,list);
+    renderRegion(regions.includes(region)?region:regions[0]);
 }
 function launch(mission) {
     const section = panel(mission.name);
     section.prepend(node('p',mission.region + ' · ' + mission.mode,'mode'));
-    section.append(showImage(mission.art),node('p',mission.intro,'parchment'));
+    section.append(missionHero(mission),node('p',mission.intro,'parchment'));
     const controls = node('div','', 'controls');
     controls.append(button(progress.drafts[mission.key] ? 'Continuar missão' : 'Começar missão',()=>{location.hash = 'jogar/' + mission.key;}),
         button('Ler ' + refLabel(mission.ref,false),()=>showReading(mission),'btn secondary'));
@@ -111,9 +145,10 @@ function victory(mission, section) {
     if (!progress.completed.includes(mission.key)) progress.completed.push(mission.key);
     delete progress.drafts[mission.key];persist();
     updateHud();
-    section.replaceChildren(node('h1','Missão concluída'),showImage(mission.art),node('p',mission.explanation,'parchment'));
+    section.replaceChildren(node('h1','Missão concluída'),missionHero(mission),node('p',mission.explanation,'parchment'));
     const controls = node('div','', 'controls');
-    const next = nextMission();
+    const candidate = missions[missions.indexOf(mission)+1];
+    const next = candidate?.region===mission.region && !progress.completed.includes(candidate.key) ? candidate : nextMission();
     if (next) controls.append(button('Próxima missão',()=>{location.hash = 'missao/' + next.key;}));
     controls.append(button('Ler a passagem',()=>showReading(mission),'btn secondary'),
         button('Abrir Álbum da Jornada',()=>{location.hash = 'conquistas';},'btn secondary'));
@@ -185,7 +220,7 @@ function placement(section, mission) {
             card.draggable = true;card.dataset.id = id;
             card.dataset.selected = String(selected===id);
             card.setAttribute('aria-pressed',String(selected===id));
-            if (!mission.spots) card.append(art(id));
+            if (!mission.spots && mission.key === 'arca') card.append(art(id));
             card.append(node('span',label));
             card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',id);});
             choices.append(card);
@@ -223,7 +258,7 @@ function quiz(section, mission) {
 function play(mission) {
     const section = panel(mission.mode);
     section.prepend(node('p',mission.name,'mode'));
-    if (!['arca','travessia','paulo'].includes(mission.key)) section.append(showImage(mission.art));
+    if (!['arca','travessia','paulo'].includes(mission.key)) section.append(missionHero(mission));
     section.append(node('p',mission.prompt,'parchment'));
     if (Array.isArray(mission.solution)) placement(section,mission);
     else quiz(section,mission);
@@ -240,16 +275,10 @@ function album() {
     const gallery = node('div','', 'album');
     for (const mission of missions) {
         if (!progress.completed.includes(mission.key)) continue;
-        const card = node('article');card.append(art(mission.art),node('h2',mission.name));
+        const card = node('article');card.append(missionImage(mission),node('h2',mission.name));
         gallery.append(card);
     }
     section.append(gallery.childElementCount ? gallery : node('p','Conclua sua primeira missão para guardar a ilustração no álbum.','parchment'));
-}
-function library() {
-    const section = panel('Bíblia da Jornada');
-    const list = node('div','', 'controls reading-list');
-    for (const mission of missions) list.append(button(refLabel(mission.ref) + ' · ' + mission.name,()=>showReading(mission)));
-    section.append(list);
 }
 function updateHud() {
     document.getElementById('progress').textContent = '✦ ' + progress.completed.length + '/' + missions.length + ' missões';
@@ -258,7 +287,7 @@ function render() {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (reading.open) reading.close();
     root.replaceChildren();
-    const [view,key] = location.hash.slice(1).split('/');
+    const [view,key,chapter,verse] = location.hash.slice(1).split('/');
     const i = missions.findIndex(mission=>mission.key===key);
     const navTarget = ['missao','jogar'].includes(view) ? 'jornada' : view || 'inicio';
     for (const link of document.querySelectorAll('nav a')) {
@@ -266,8 +295,8 @@ function render() {
         else link.removeAttribute('aria-current');
     }
     updateHud();
-    if (view==='jornada') mapView();
-    else if (view==='biblia') library();
+    if (view==='jornada') mapView(key);
+    else if (view==='biblia') openBible(key,chapter,verse);
     else if (view==='conquistas') album();
     else if (i>=0 && unlocked(i) && view==='missao') launch(missions[i]);
     else if (i>=0 && unlocked(i) && view==='jogar') play(missions[i]);

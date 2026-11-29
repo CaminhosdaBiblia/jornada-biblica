@@ -54,3 +54,22 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .reader-verse:focus-visible{outline-color:#754614}
 .album .book-cover{width:100%}
 #reading-content>a{display:block;margin:4px 0 18px}
+.app nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.app nav a{font-size:clamp(.65rem,3vw,.93rem)}
+.region-select{width:100%;min-height:47px;padding:8px;color:#24160e;background:#f3d597;border:2px solid #ac783d;border-radius:11px;font:700 1rem Georgia,serif}
+.region-map [data-state=locked] .node-dot{background:#2b2419;box-shadow:0 0 0 2px #654628;color:#e3c798}
+.region-map [data-state=open] .node-dot{background:#906019}
+.region-map .node .parchment{font-size:.83rem;line-height:1.1}
+.home-card h2{font-size:1.15rem;margin:0}
+.home-card p{margin:5px 0}
+.home-card progress{width:100%;accent-color:#2c6441}
+.home-next{width:100%;margin-top:10px}
+.preference-row{display:flex;justify-content:space-between;align-items:center;margin:9px 0;text-align:left}
+.preference-row input{width:20px;height:20px;accent-color:#28583d}
+.about-game{text-align:left}
+.about-game summary{cursor:pointer}
+.about-game p{margin:8px 0}
+#update-banner{position:fixed;z-index:10;bottom:calc(66px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(425px,calc(100vw - 24px));border:3px double #efc77e;border-radius:14px;padding:14px;background:#123524;color:#fff1c9;box-shadow:0 5px 22px #0009}
+#update-banner[hidden]{display:none}
+#update-banner .controls{margin:0}
+[data-reduced-motion] *,[data-reduced-motion] *::before,[data-reduced-motion] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

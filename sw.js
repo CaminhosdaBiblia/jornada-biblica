@@ -1,9 +1,10 @@
 const prefix = 'caminhos-biblia:' + new URL(self.registration.scope).pathname + ':';
-const cacheKey = prefix + '2.0';
-const files = ['index.html','style.css','historia.js','campanha.js','biblia.js','leitor.js','jogo.js','manifest.webmanifest',
+const cacheKey = prefix + '2.1';
+const files = ['index.html','style.css','historia.js','campanha.js','biblia.js','leitor.js','jogo.js','ajustes.js','manifest.webmanifest',
     'LICENCA-BIBLIA-LIVRE.md','assets/icon-192.png','assets/icon-512.png',
     ...['mapa','arca','diluvio','arco','travessia','ester','paulo','joao','mapa-paulo'].map(key=>'assets/'+key+'.webp')];
 files.push(...["genesis","exodo","levitico","numeros","deuteronomio","josue","juizes","rute","1samuel","2samuel","1reis","2reis","1cronicas","2cronicas","esdras","neemias","esther","jo","salmos","proverbios","eclesiastes","canticos","isaias","jeremias","lamentacoes","ezequiel","daniel","oseias","joel","amos","obadias","jonas","miqueias","naum","habacuque","sofonias","ageu","zacarias","malaquias","mateus","marcos","lucas","joao","atos","romanos","1corintios","2corintios","galatas","efesios","filipenses","colossenses","1tessalonicenses","2tessalonicenses","1timoteo","2timoteo","tito","filemom","hebreus","tiago","1pedro","2pedro","1joao","2joao","3joao","judas","apocalipse"].map(key=>'assets/capas/'+key+'.webp'));
+files.push(...Array.from({length:6},(_,i)=>'assets/regiao-'+(i+1)+'.webp'));
 const pages = new Set(files.map(file=>new URL(file,self.registration.scope).href));
 self.addEventListener('install',event=>{
     event.waitUntil(caches.open(cacheKey).then(cache=>cache.addAll(files)));
@@ -24,4 +25,7 @@ self.addEventListener('fetch',event=>{
         const cache=await caches.open(cacheKey);
         return await cache.match(navigation?'index.html':request) || fetch(request);
     })());
+});
+self.addEventListener('message',event=>{
+    if (event.data==='APLICAR_ATUALIZACAO') event.waitUntil(self.skipWaiting());
 });

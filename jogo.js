@@ -68,62 +68,82 @@ function unlocked(index) {
 function nextMission() {
     return missions.find((mission,index) => unlocked(index) && !progress.completed.includes(mission.key));
 }
+const regions = ['Campanha original',...new Set(missions.slice(5).map(m=>m.region))];
+function selectedRegion() {
+    try { return regions[Number(localStorage.getItem('caminhos-regiao'))] || regions[0]; } catch { return regions[0]; }
+}
+function regionMissions(region) {
+    return region===regions[0] ? missions.slice(0,5) : missions.slice(5).filter(m=>m.region===region);
+}
+function nextInRegion(region) {
+    const open = regionMissions(region).filter(m=>unlocked(missions.indexOf(m))&&!progress.completed.includes(m.key));
+    return open.find(m=>progress.drafts[m.key]) || open[0];
+}
 function mapView(regionKey) {
-    const section = panel('Mapa da jornada');
-    section.firstChild.classList.add('bar-title','parchment');
-    const map = node('div','', 'map');
-    const ns = 'http://www.w3.org/2000/svg';
-    const trail = document.createElementNS(ns,'svg');
-    trail.classList.add('track');trail.setAttribute('viewBox','0 0 100 100');trail.setAttribute('preserveAspectRatio','none');
-    trail.setAttribute('aria-hidden','true');
-    const path = document.createElementNS(ns,'path');
-    path.setAttribute('d','M30 19 C40 27 58 24 65 34 S45 47 35 52 S58 63 68 70 S47 81 36 87');
-    trail.append(path);map.append(trail);
-    const positions = [[30,19],[65,34],[35,52],[68,70],[36,87]];
-    const next = nextMission();
-    missions.slice(0,5).forEach((mission,index) => {
-        const complete = progress.completed.includes(mission.key);
-        const control = button('',()=>{location.hash = 'missao/' + mission.key;},'node');
-        control.style.left = positions[index][0]+'%';control.style.top = positions[index][1]+'%';
-        control.disabled = !unlocked(index);
-        control.setAttribute('aria-label',mission.region + ' · ' + mission.name + (complete ? ' · concluída' : control.disabled ? ' · bloqueada' : ''));
-        if (mission === next) control.setAttribute('aria-current','step');
-        const glyph = node('span',complete ? '✓' : control.disabled ? '🔒' : '▶','node-dot');
-        glyph.setAttribute('aria-hidden','true');
-        control.append(node('span',mission.region,'parchment'),glyph);
-        map.append(control);
+    const section=panel('Mapa da jornada');
+    const select=node('select','','region-select');
+    select.setAttribute('aria-label','Região da jornada');
+    regions.forEach((name,i)=>select.add(new Option(name,String(i))));
+    select.value=String(regions[Number(regionKey)] && regionKey!==undefined ? Number(regionKey) : regions.indexOf(selectedRegion()));
+    const content=node('div');
+    const status=node('p','','feedback');
+    status.setAttribute('role','status');
+    section.append(select,status,content);
+    function draw(page) {
+        const region=regions[Number(select.value)];
+        const group=regionMissions(region);
+        const batch=group.slice(page*5,page*5+5);
+        const map=node('div','','map region-map');
+        if (region!==regions[0]) map.style.backgroundImage='url("./assets/regiao-'+select.value+'.webp")';
+        const ns='http://www.w3.org/2000/svg';
+        const svg=document.createElementNS(ns,'svg');
+        const path=document.createElementNS(ns,'path');
+        const positions=[[30,19],[67,35],[34,51],[66,67],[34,84]];
+        svg.classList.add('track');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+        path.setAttribute('d',positions.slice(0,batch.length).map(([x,y],i)=>i ? ' Q'+positions[i-1][0]+' '+y+' '+x+' '+y : 'M'+x+' '+y).join(''));
+        svg.append(path);map.append(svg);
+        const list=node('div','','campaign-list');
+        for (const [i,m] of batch.entries()) {
+            const index=missions.indexOf(m);
+            const done=progress.completed.includes(m.key);
+            const locked=!done&&!unlocked(index);
+            const label=done?'Concluída':locked?'Bloqueada':'Disponível';
+            const activate=()=>{
+                if (!locked) location.hash='missao/'+m.key;
+                else status.textContent='Conclua “'+missions[index-1].name+'” para liberar “'+m.name+'”.';
+            };
+            const pin=button('',activate,'node');
+            pin.style.left=positions[i][0]+'%';pin.style.top=positions[i][1]+'%';
+            pin.dataset.state=locked?'locked':done?'done':'open';
+            pin.setAttribute('aria-label',m.name+' · '+label);
+            pin.append(node('span',m.name,'parchment'),node('span',done?'✓':locked?'🔒':'▶','node-dot'));
+            map.append(pin);
+            const card=button('',activate,'campaign-tile');
+            card.append(missionImage(m));
+            const info=node('span');
+            info.append(node('strong',m.name),node('small',label+(locked?' · Requer '+missions[index-1].name:'')));
+            card.append(info);list.append(card);
+        }
+        const pages=node('div','','controls inline');
+        const previous=button('← Etapas anteriores',()=>draw(page-1),'btn secondary');
+        const next=button('Próximas etapas →',()=>draw(page+1),'btn secondary');
+        previous.disabled=page===0;next.disabled=(page+1)*5>=group.length;
+        pages.append(previous,next);
+        status.textContent='';
+        content.replaceChildren(node('p',region+' · '+group.filter(m=>progress.completed.includes(m.key)).length+'/'+group.length+' concluídas','mode'),
+            map,node('p','Etapas '+(page*5+1)+'–'+(page*5+batch.length)+' de '+group.length,'mode'),pages,list);
+    }
+    function start() {
+        const group=regionMissions(regions[Number(select.value)]);
+        const next=nextInRegion(regions[Number(select.value)]);
+        draw(next ? Math.floor(group.indexOf(next)/5) : 0);
+    }
+    select.addEventListener('change',()=>{
+        try { localStorage.setItem('caminhos-regiao',select.value); } catch {}
+        history.replaceState(null,'','#jornada/'+select.value);
+        start();
     });
-    section.append(map);
-    const regions = [...new Set(missions.slice(5).map(mission=>mission.region))];
-    const region = regions[Number(regionKey)] || next?.region;
-    section.append(node('h2','Jornadas da expansão'));
-    const tabs=node('div','','controls inline');
-    const list=node('div','','campaign-list');
-    const renderRegion = name => {
-        list.replaceChildren();
-        for (const item of tabs.children) item.setAttribute('aria-pressed',String(item.textContent===name));
-        missions.forEach((mission,index)=>{
-            if (index<5||mission.region!==name) return;
-            const complete=progress.completed.includes(mission.key);
-            const card=button('',()=>{location.hash='missao/'+mission.key;},'campaign-tile');
-            card.disabled=!unlocked(index);
-            card.append(bookCover(mission.cover));
-            const label=node('span');
-            label.append(node('strong',mission.name),
-                node('small',(index+1)+' · '+(complete?'Concluída':card.disabled?'Bloqueada':mission.mode)));
-            card.append(label);
-            list.append(card);
-        });
-    };
-    regions.forEach((name,index)=>{
-        const tab=button(name,()=>{
-            history.replaceState(null,'','#jornada/'+index);
-            renderRegion(name);
-        },'btn secondary');
-        tabs.append(tab);
-    });
-    section.append(tabs,list);
-    renderRegion(regions.includes(region)?region:regions[0]);
+    start();
 }
 function launch(mission) {
     const section = panel(mission.name);
@@ -132,7 +152,7 @@ function launch(mission) {
     const controls = node('div','', 'controls');
     controls.append(button(progress.drafts[mission.key] ? 'Continuar missão' : 'Começar missão',()=>{location.hash = 'jogar/' + mission.key;}),
         button('Ler ' + refLabel(mission.ref,false),()=>showReading(mission),'btn secondary'));
-    if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+    if (gamePreferences.narration && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
         controls.append(button('Ouvir introdução',()=>{
             const utterance = new SpeechSynthesisUtterance(mission.intro);
             utterance.lang = 'pt-BR';
@@ -264,11 +284,27 @@ function play(mission) {
     else quiz(section,mission);
 }
 function home() {
-    const section = panel('Caminhos da Bíblia');
-    section.append(showImage('mapa'),node('p','Percorra histórias bíblicas, descubra personagens e abra novas regiões.','parchment'));
-    const controls = node('div','', 'controls');
-    controls.append(button(progress.completed.length || Object.keys(progress.drafts).length ? 'Continuar jornada' : 'Começar jornada',()=>{location.hash = 'jornada';}));
+    const section=panel('Caminhos da Bíblia');
+    section.append(showImage('mapa'));
+    const next=nextInRegion(selectedRegion()) || nextMission();
+    const controls=node('div','','controls');
+    controls.append(button(progress.completed.length?'Continuar jornada':'Começar jornada',()=>{
+        location.hash=next?'missao/'+next.key:'jornada';
+    }));
     section.append(controls);
+    const summary=node('section','','parchment home-card');
+    const meter=node('progress');
+    meter.value=progress.completed.length;meter.max=missions.length;
+    meter.setAttribute('aria-label','Progresso da jornada');
+    summary.append(node('h2','Progresso da jornada'),node('p',progress.completed.length+' de '+missions.length+' missões'),meter);
+    section.append(summary);
+    if (next) {
+        const card=button('',()=>{location.hash='missao/'+next.key;},'campaign-tile home-next');
+        const info=node('span');
+        info.append(node('small','Próxima missão'),node('strong',next.name));
+        card.append(missionImage(next),info);section.append(card);
+    }
+    section.append(button('Retomar leitura',()=>{location.hash=bibleHref(readerState.book,readerState.chapter,readerState.verse);},'btn secondary home-next'));
 }
 function album() {
     const section = panel('Álbum da Jornada');
@@ -298,6 +334,7 @@ function render() {
     if (view==='jornada') mapView(key);
     else if (view==='biblia') openBible(key,chapter,verse);
     else if (view==='conquistas') album();
+    else if (view==='ajustes') settingsView();
     else if (i>=0 && unlocked(i) && view==='missao') launch(missions[i]);
     else if (i>=0 && unlocked(i) && view==='jogar') play(missions[i]);
     else home();
@@ -306,6 +343,4 @@ function render() {
 }
 window.addEventListener('hashchange',render);
 render();
-if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-}
+startGameUpdates();

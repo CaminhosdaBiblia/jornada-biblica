@@ -135,10 +135,10 @@ function chapterView(book,chapter,requestedVerse) {
     function moveChapter(delta) {location.hash=bibleHref(book.key,chapter+delta);}
     function reflectPlayer() {
         play.textContent=paused?'Continuar narração':speaking?'Pausar':'Ouvir capítulo';
-        play.disabled=!synthesis||typeof SpeechSynthesisUtterance==='undefined';
+        play.disabled=!gamePreferences.narration||!synthesis||typeof SpeechSynthesisUtterance==='undefined';
         stop.disabled=!speaking;
         speed.disabled=play.disabled;
-        status.textContent=play.disabled?'Seu navegador não disponibiliza narração.':'Versículo '+current+' · '+(paused?'Pausado':speaking?'Narrando':'Pronto para ouvir');
+        status.textContent=play.disabled?(gamePreferences.narration?'Seu navegador não disponibiliza narração.':'Narração desativada em Ajustes.'):'Versículo '+current+' · '+(paused?'Pausado':speaking?'Narrando':'Pronto para ouvir');
     }
     function stopAudio() {
         ++ticket;speaking=false;paused=false;synthesis?.cancel();reflectPlayer();

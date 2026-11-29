@@ -73,3 +73,11 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 #update-banner[hidden]{display:none}
 #update-banner .controls{margin:0}
 [data-reduced-motion] *,[data-reduced-motion] *::before,[data-reduced-motion] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.region-map>.book-cover{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;opacity:.86}
+.region-map>.book-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(#081b1166,transparent 55%,#081b1166)}
+.campaign-tile>img{height:68px;width:80px}
+.bonus-missions{margin-top:12px}
+.bonus-missions summary{cursor:pointer}
+.bonus-missions button{width:100%;margin-top:8px}
+.book-cover[data-mission-art="5"]{box-shadow:inset 0 0 0 5px #d2a365,inset 0 0 0 8px #241833}
+.book-cover[data-mission-art="5"]{background-size:100% 100%,400% 100%}

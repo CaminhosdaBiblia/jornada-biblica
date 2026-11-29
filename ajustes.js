@@ -1,4 +1,4 @@
-const gameVersion='2.1';
+const gameVersion='3.0';
 const preferencesKey='caminhos-preferencias';
 let gamePreferences={narration:true,reducedMotion:false};
 try { gamePreferences={...gamePreferences,...JSON.parse(localStorage.getItem(preferencesKey))}; } catch {}
@@ -89,7 +89,7 @@ function settingsView() {
     license.href='./LICENCA-BIBLIA-LIVRE.md';
     about.append(node('summary','Sobre o projeto'),node('p','Caminhos da Bíblia · Versão '+gameVersion),
         node('p','Criador: NetGames Mundial (Jose Willame).'),
-        node('p',missions.length+' missões. O progresso é salvo neste navegador.'),
+        node('p',mainCampaign.length+' missões principais, '+(missions.length-mainCampaign.length)+' desafios extras. O progresso é salvo neste navegador.'),
         node('p','Bíblia Livre (BLIVRE), Textus Receptus 2018.2.0.'),license);
     section.append(about);
 }

@@ -15,7 +15,13 @@ function bookCover(key) {
 }
 function missionImage(mission) {
     if (mission.art) return art(mission.art);
-    return bookCover(mission.cover);
+    const cover=bookCover(mission.cover);
+    if (mission.step) {
+        cover.dataset.missionArt=mission.step;
+        cover.style.backgroundPositionX=([0,100/3,200/3,100,100/3][mission.step-1])+'%';
+        if (mission.step===5) cover.style.backgroundImage='linear-gradient(145deg,#3a1c5177,transparent 65%),'+cover.style.backgroundImage;
+    }
+    return cover;
 }
 function missionHero(mission) {
     const frame = node('div','', 'hero');
@@ -130,8 +136,6 @@ function chapterView(book,chapter,requestedVerse) {
     previous.disabled=chapter===1;next.disabled=chapter===book.chapters;
     navigation.append(previous,next);
     section.append(navigation);
-    const license=node('a','Bíblia Livre · Créditos e licença');
-    license.href='./LICENCA-BIBLIA-LIVRE.md';section.append(license);
     function moveChapter(delta) {location.hash=bibleHref(book.key,chapter+delta);}
     function reflectPlayer() {
         play.textContent=paused?'Continuar narração':speaking?'Pausar':'Ouvir capítulo';

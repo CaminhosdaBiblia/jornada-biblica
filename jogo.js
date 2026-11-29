@@ -54,47 +54,48 @@ function showReading(mission) {
         chapterLink.href = bibleHref(ref[0],ref[2],ref[3]);
         content.append(node('strong',refLabel(ref)),node('blockquote',text),chapterLink);
     }
-    content.append(node('p','Bíblia Livre (BLIVRE), Textus Receptus 2018.2.0.'));
-    const credit = node('a','Créditos e licença');
-    credit.href = './LICENCA-BIBLIA-LIVRE.md';
-    credit.target = '_blank';credit.rel = 'noopener';
-    content.append(credit);
     if (!reading.open) reading.showModal();
 }
+function prerequisite(mission) {
+    if (progress.completed.includes(mission.key)) return null;
+    const book = campaignBooks.get(mission.campaignBook);
+    const earlier = mission.bonus ? book.primary : mainCampaign.slice(0,mainCampaign.indexOf(mission));
+    return earlier.find(item=>!progress.completed.includes(item.key)) || null;
+}
 function unlocked(index) {
-    const previous=missions[index-1];
-    return !previous || (index>=5 && previous.region!==missions[index].region) || progress.completed.includes(previous.key);
+    return !!missions[index] && !prerequisite(missions[index]);
 }
 function nextMission() {
-    return missions.find((mission,index) => unlocked(index) && !progress.completed.includes(mission.key));
+    return mainCampaign.find(mission=>!progress.completed.includes(mission.key));
 }
-const regions = ['Campanha original',...new Set(missions.slice(5).map(m=>m.region))];
+const regions = [...campaignBooks.keys()];
 function selectedRegion() {
-    try { return regions[Number(localStorage.getItem('caminhos-regiao'))] || regions[0]; } catch { return regions[0]; }
+    try {
+        const saved=localStorage.getItem('caminhos-livro-campanha');
+        if (campaignBooks.has(saved)) return saved;
+    } catch {}
+    return nextMission()?.campaignBook || regions[0];
 }
-function regionMissions(region) {
-    return region===regions[0] ? missions.slice(0,5) : missions.slice(5).filter(m=>m.region===region);
-}
+function regionMissions(region) { return campaignBooks.get(region).primary; }
 function nextInRegion(region) {
-    const open = regionMissions(region).filter(m=>unlocked(missions.indexOf(m))&&!progress.completed.includes(m.key));
-    return open.find(m=>progress.drafts[m.key]) || open[0];
+    return regionMissions(region).find(m=>!progress.completed.includes(m.key)&&!prerequisite(m));
 }
 function mapView(regionKey) {
     const section=panel('Mapa da jornada');
     const select=node('select','','region-select');
     select.setAttribute('aria-label','Região da jornada');
-    regions.forEach((name,i)=>select.add(new Option(name,String(i))));
-    select.value=String(regions[Number(regionKey)] && regionKey!==undefined ? Number(regionKey) : regions.indexOf(selectedRegion()));
+    for (const [key,book] of campaignBooks) select.add(new Option(book.label,key));
+    select.value=campaignBooks.has(regionKey) ? regionKey : selectedRegion();
     const content=node('div');
     const status=node('p','','feedback');
     status.setAttribute('role','status');
     section.append(select,status,content);
-    function draw(page) {
-        const region=regions[Number(select.value)];
+    function draw() {
+        const region=select.value;
         const group=regionMissions(region);
-        const batch=group.slice(page*5,page*5+5);
+        const batch=group;
         const map=node('div','','map region-map');
-        if (region!==regions[0]) map.style.backgroundImage='url("./assets/regiao-'+select.value+'.webp")';
+        map.append(bookCover(region));
         const ns='http://www.w3.org/2000/svg';
         const svg=document.createElementNS(ns,'svg');
         const path=document.createElementNS(ns,'path');
@@ -104,13 +105,13 @@ function mapView(regionKey) {
         svg.append(path);map.append(svg);
         const list=node('div','','campaign-list');
         for (const [i,m] of batch.entries()) {
-            const index=missions.indexOf(m);
             const done=progress.completed.includes(m.key);
-            const locked=!done&&!unlocked(index);
+            const required=prerequisite(m);
+            const locked=!!required;
             const label=done?'Concluída':locked?'Bloqueada':'Disponível';
             const activate=()=>{
                 if (!locked) location.hash='missao/'+m.key;
-                else status.textContent='Conclua “'+missions[index-1].name+'” para liberar “'+m.name+'”.';
+                else status.textContent='Conclua “'+required.name+'” para liberar “'+m.name+'”.';
             };
             const pin=button('',activate,'node');
             pin.style.left=positions[i][0]+'%';pin.style.top=positions[i][1]+'%';
@@ -121,29 +122,43 @@ function mapView(regionKey) {
             const card=button('',activate,'campaign-tile');
             card.append(missionImage(m));
             const info=node('span');
-            info.append(node('strong',m.name),node('small',label+(locked?' · Requer '+missions[index-1].name:'')));
+            info.append(node('strong',m.name),node('small',label+(locked?' · Requer '+required.name:'')));
             card.append(info);list.append(card);
         }
-        const pages=node('div','','controls inline');
-        const previous=button('← Etapas anteriores',()=>draw(page-1),'btn secondary');
-        const next=button('Próximas etapas →',()=>draw(page+1),'btn secondary');
-        previous.disabled=page===0;next.disabled=(page+1)*5>=group.length;
-        pages.append(previous,next);
+        const index=regions.indexOf(region);
+        const booksNav=node('div','','controls inline');
+        const move=delta=>{
+            select.value=regions[index+delta];
+            select.dispatchEvent(new Event('change'));
+            select.focus({preventScroll:true});
+        };
+        const previous=button('← Livro anterior',()=>move(-1),'btn secondary');
+        const next=button('Próximo livro →',()=>move(1),'btn secondary');
+        previous.disabled=index===0;next.disabled=index===regions.length-1;
+        booksNav.append(previous,next);
         status.textContent='';
-        content.replaceChildren(node('p',region+' · '+group.filter(m=>progress.completed.includes(m.key)).length+'/'+group.length+' concluídas','mode'),
-            map,node('p','Etapas '+(page*5+1)+'–'+(page*5+batch.length)+' de '+group.length,'mode'),pages,list);
-    }
-    function start() {
-        const group=regionMissions(regions[Number(select.value)]);
-        const next=nextInRegion(regions[Number(select.value)]);
-        draw(next ? Math.floor(group.indexOf(next)/5) : 0);
+        content.replaceChildren(node('p',campaignBooks.get(region).label+' · '+group.filter(m=>progress.completed.includes(m.key)).length+'/'+group.length+' concluídas','mode'),
+            booksNav,map,list);
+        const bonuses=campaignBooks.get(region).bonus;
+        if (bonuses.length) {
+            const extras=node('details','','bonus-missions parchment');
+            extras.append(node('summary','Desafios extras ('+bonuses.length+')'));
+            for (const mission of bonuses) {
+                const needed=prerequisite(mission);
+                extras.append(button(mission.name+(needed?' · Bloqueada':progress.completed.includes(mission.key)?' · Concluída':' · Disponível'),()=>{
+                    if (needed) status.textContent='Conclua “'+needed.name+'” para liberar “'+mission.name+'”.';
+                    else location.hash='missao/'+mission.key;
+                }));
+            }
+            content.append(extras);
+        }
     }
     select.addEventListener('change',()=>{
-        try { localStorage.setItem('caminhos-regiao',select.value); } catch {}
+        try { localStorage.setItem('caminhos-livro-campanha',select.value); } catch {}
         history.replaceState(null,'','#jornada/'+select.value);
-        start();
+        draw();
     });
-    start();
+    draw();
 }
 function launch(mission) {
     const section = panel(mission.name);
@@ -167,8 +182,7 @@ function victory(mission, section) {
     updateHud();
     section.replaceChildren(node('h1','Missão concluída'),missionHero(mission),node('p',mission.explanation,'parchment'));
     const controls = node('div','', 'controls');
-    const candidate = missions[missions.indexOf(mission)+1];
-    const next = candidate?.region===mission.region && !progress.completed.includes(candidate.key) ? candidate : nextMission();
+    const next = nextMission();
     if (next) controls.append(button('Próxima missão',()=>{location.hash = 'missao/' + next.key;}));
     controls.append(button('Ler a passagem',()=>showReading(mission),'btn secondary'),
         button('Abrir Álbum da Jornada',()=>{location.hash = 'conquistas';},'btn secondary'));
@@ -294,9 +308,10 @@ function home() {
     section.append(controls);
     const summary=node('section','','parchment home-card');
     const meter=node('progress');
-    meter.value=progress.completed.length;meter.max=missions.length;
+    const completed=mainCampaign.filter(m=>progress.completed.includes(m.key)).length;
+    meter.value=completed;meter.max=mainCampaign.length;
     meter.setAttribute('aria-label','Progresso da jornada');
-    summary.append(node('h2','Progresso da jornada'),node('p',progress.completed.length+' de '+missions.length+' missões'),meter);
+    summary.append(node('h2','Progresso da jornada'),node('p',completed+' de '+mainCampaign.length+' missões da campanha'),meter);
     section.append(summary);
     if (next) {
         const card=button('',()=>{location.hash='missao/'+next.key;},'campaign-tile home-next');
@@ -317,7 +332,7 @@ function album() {
     section.append(gallery.childElementCount ? gallery : node('p','Conclua sua primeira missão para guardar a ilustração no álbum.','parchment'));
 }
 function updateHud() {
-    document.getElementById('progress').textContent = '✦ ' + progress.completed.length + '/' + missions.length + ' missões';
+    document.getElementById('progress').textContent = '✦ ' + mainCampaign.filter(m=>progress.completed.includes(m.key)).length + '/' + mainCampaign.length + ' missões';
 }
 function render() {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -337,6 +352,10 @@ function render() {
     else if (view==='ajustes') settingsView();
     else if (i>=0 && unlocked(i) && view==='missao') launch(missions[i]);
     else if (i>=0 && unlocked(i) && view==='jogar') play(missions[i]);
+    else if (i>=0 && ['missao','jogar'].includes(view)) {
+        mapView(missions[i].campaignBook);
+        root.querySelector('[role=status]').textContent='Missão bloqueada. Conclua “'+prerequisite(missions[i]).name+'” para avançar.';
+    }
     else home();
     window.scrollTo(0,0);
     root.focus({preventScroll:true});

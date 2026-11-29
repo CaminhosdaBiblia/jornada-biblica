@@ -26,3 +26,10 @@ O caderno e o progresso são salvos neste navegador.
 Para publicar o pacote completo, extraia o ZIP e envie o conteúdo para a
 raiz de CaminhosdaBiblia/jornada-biblica. Aguarde o GitHub Pages e use
 Ajustes > Verificar atualizações no jogo. Preserve os dados do navegador.
+
+## Versão 3.3.0
+
+Na Bíblia, toque no versículo e escolha Compartilhar. Selecione um dos
+cinco fundos e o formato quadrado ou vertical. Você pode compartilhar
+a imagem em navegadores compatíveis, baixar o PNG ou copiar o texto.
+O pacote completo deve ser extraído na raiz de CaminhosdaBiblia/jornada-biblica.

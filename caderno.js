@@ -47,13 +47,7 @@ function verseTools(book,chapter,number,text,row) {
     },'small'),favorite,button('Copiar',async()=>{
         try{await navigator.clipboard.writeText(text+' — '+ref);status.textContent='Versículo copiado.';}
         catch{status.textContent='A cópia automática está indisponível neste navegador.';}
-    },'small'),button('Compartilhar',async()=>{
-        const payload={title:ref,text:text+' — '+ref};
-        try{
-            if(navigator.share)await navigator.share(payload);
-            else {await navigator.clipboard.writeText(payload.text);status.textContent='Texto copiado para compartilhar.';}
-        }catch(error){if(error.name!=='AbortError')status.textContent='Compartilhamento indisponível neste navegador.';}
-    },'small'));
+    },'small'),button('Compartilhar',()=>showVerseCard(text,ref),'small'));
     for(const [key,label] of Object.entries(colors)){
         const swatch=button(label,()=>{record.color=key;save('Destaque salvo.');},'small');
         swatch.dataset.mark=key;swatch.setAttribute('aria-pressed',String(record.color===key));palette.append(swatch);

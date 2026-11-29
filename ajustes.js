@@ -1,4 +1,4 @@
-const gameVersion='3.3.0';
+const gameVersion='3.4.0';
 const preferencesKey='caminhos-preferencias';
 let gamePreferences={narration:true,reducedMotion:false};
 try { gamePreferences={...gamePreferences,...JSON.parse(localStorage.getItem(preferencesKey))}; } catch {}
@@ -58,20 +58,34 @@ function startGameUpdates() {
 }
 function settingsView() {
     const section=panel('Ajustes');
+    section.classList.add('settings-page');
+    const banner=node('div','','settings-hero');
+    const completed=mainCampaign.filter(mission=>progress.completed.includes(mission.key)).length;
+    const meter=node('progress');
+    meter.value=completed;meter.max=mainCampaign.length;
+    meter.setAttribute('aria-label','Progresso da campanha');
+    banner.append(section.firstChild,node('p',completed+' de '+mainCampaign.length+' missões'),meter);
+    const openProgress=button('Meu progresso',()=>{location.hash='conquistas';},'settings-link');
+    openProgress.dataset.icon='✦';
+    section.append(banner,openProgress);
+    const preferences=node('section','','settings-group');
+    preferences.append(node('h2','Preferências'));
+    section.append(preferences);
     for (const [key,label] of [['narration','Narração'],['reducedMotion','Reduzir animações']]) {
-        const row=node('label','','parchment preference-row');
+        const row=node('label','','settings-row settings-toggle');
+        row.dataset.icon=key==='narration'?'◖':'▣';
         const toggle=node('input');toggle.type='checkbox';toggle.checked=!!gamePreferences[key];
         toggle.addEventListener('change',()=>{
             gamePreferences[key]=toggle.checked;
             try { localStorage.setItem(preferencesKey,JSON.stringify(gamePreferences)); } catch {}
             applyPreferences();
         });
-        row.append(node('span',label),toggle);section.append(row);
+        row.append(node('span',label),toggle);preferences.append(row);
     }
     const status=node('p','','feedback');
     status.setAttribute('role','status');
-    const controls=node('div','','controls');
-    controls.append(button('Instalar aplicativo',async()=>{
+    const controls=node('section','','settings-group');
+    controls.append(node('h2','Aplicativo'),button('Instalar aplicativo',async()=>{
         if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
             status.textContent='O jogo já está aberto como aplicativo.';return;
         }
@@ -80,16 +94,20 @@ function settingsView() {
             try { await current.prompt();return; } catch {}
         }
         status.textContent='Abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. No Safari, use Compartilhar → Adicionar à Tela de Início.';
-    },'btn secondary'),button('Verificar atualizações',async()=>{
+    },'settings-row settings-action'),button('Verificar atualizações',async()=>{
         status.textContent='Verificando…';status.textContent=await checkGameUpdate();
-    },'btn secondary'));
+    },'settings-row settings-action'));
+    controls.children[1].dataset.icon='↓';
+    controls.children[2].dataset.icon='↻';
     section.append(controls,status);
-    const about=node('details','','parchment about-game');
+    const about=node('details','','settings-about');
     const license=node('a','Créditos e licença da Bíblia Livre');
     license.href='./LICENCA-BIBLIA-LIVRE.md';
     about.append(node('summary','Sobre o projeto'),node('p','Jornada Bíblica · Versão '+gameVersion),
         node('p','Criador: NetGames Mundial (Jose Willame).'),
         node('p',mainCampaign.length+' missões principais, '+(missions.length-mainCampaign.length)+' desafios extras. O progresso é salvo neste navegador.'),
         node('p','Bíblia Livre (BLIVRE), Textus Receptus 2018.2.0.'),license);
-    section.append(about);
+    about.firstChild.className='settings-row settings-action';
+    about.firstChild.dataset.icon='ⓘ';
+    controls.append(about);
 }

@@ -33,3 +33,9 @@ Na Bíblia, toque no versículo e escolha Compartilhar. Selecione um dos
 cinco fundos e o formato quadrado ou vertical. Você pode compartilhar
 a imagem em navegadores compatíveis, baixar o PNG ou copiar o texto.
 O pacote completo deve ser extraído na raiz de CaminhosdaBiblia/jornada-biblica.
+
+## Versão 3.4.0
+
+A tela Ajustes mostra o progresso da campanha, um atalho para o álbum e
+grupos de Preferências e Aplicativo. Publique o conteúdo do ZIP na raiz
+do repositório e verifique a atualização no jogo.

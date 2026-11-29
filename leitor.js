@@ -99,17 +99,39 @@ function chapterView(book,chapter,requestedVerse) {
     logActivity('readings',book.key+'/'+chapter);
     section.classList.add('bible-reader');
     const bookMenu = node('div','','controls inline');
-    bookMenu.append(button('Todos os livros',()=>{location.hash='#biblia';},'btn secondary'),
-        button('Escolher capítulo',()=>{location.hash='#biblia/'+book.key;},'btn secondary'));
+    const bookPicker = pickerButton('Escolher livro',bookChoices(),{
+        value:book.key, search:'Buscar livro', books:true
+    });
+    bookPicker.addEventListener('change', () => {location.hash=bibleHref(bookPicker.value,1);});
+    const chapterPicker = pickerButton('Escolher capítulo de '+book.label,
+        Array.from({length:book.chapters},(_,index)=>({value:index+1,label:String(index+1)})),
+        {value:chapter, search:'Buscar capítulo', grid:true});
+    chapterPicker.addEventListener('change', () => {location.hash=bibleHref(book.key,chapterPicker.value);});
+    bookMenu.append(bookPicker,chapterPicker);
     bookMenu.append(button('Orações de '+book.label,()=>{location.hash='oracoes/'+book.key;},'btn secondary'));
     section.append(bookMenu);
     const frame=node('div','','hero reader-cover');frame.append(bookCover(book.key));section.append(frame);
     const player=node('section','','reader-player');
     const commands=node('div','','controls inline');
-    const speed=node('select');
-    speed.setAttribute('aria-label','Velocidade da narração');
-    for (const rate of [.75,1,1.25,1.5]) speed.add(new Option(rate+'×',String(rate)));
-    speed.value=String([.75,1,1.25,1.5].includes(readerState.rate)?readerState.rate:1);
+    const rates = [.75,1,1.25,1.5];
+    let testing = false;
+    const speed = pickerButton('Velocidade da narração', rates.map((rate,index)=>({
+        value:rate, label:rate.toLocaleString('pt-BR')+'×',
+        detail:['Mais devagar','Normal','Mais rápido','Bem rápido'][index]
+    })), {
+        value:rates.includes(readerState.rate)?readerState.rate:1,
+        test(rate) {
+            if (rate === null) {
+                if (testing) {testing = false;synthesis.cancel();}
+                return;
+            }
+            stopAudio();
+            testing = true;
+            const sample = new SpeechSynthesisUtterance('Esta é a velocidade da narração.');
+            sample.lang='pt-BR';sample.rate=rate;
+            synthesis.speak(sample);
+        }
+    });
     const status=node('p','','feedback');
     status.setAttribute('role','status');
     const text=node('article','','reader-text');

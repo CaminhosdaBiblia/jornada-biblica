@@ -54,3 +54,9 @@ do repositório e verifique a atualização no jogo.
 
 Extraia o ZIP e envie os arquivos à raiz de CaminhosdaBiblia/jornada-biblica.
 Após a publicação, confira Ajustes > Verificar atualizações no jogo.
+
+## Versão 3.6.0
+
+- Seletores com o visual da Jornada na Bíblia, nas orações, no mapa, no caderno e nos cartões.
+- Busca e filtros nos livros, grade para capítulos e teste de velocidade da narração.
+- A instalação e o compartilhamento final continuam usando as telas do aparelho.

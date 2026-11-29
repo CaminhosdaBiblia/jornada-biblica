@@ -27,9 +27,10 @@ function showVerseCard(text,ref,heading='Compartilhar versículo') {
     canvas.setAttribute('aria-label',ref+' — '+text);
     const themes=node('div','','share-themes');
     themes.setAttribute('aria-label','Fundos do cartão');
-    const format=node('select');
-    format.setAttribute('aria-label','Formato do cartão');
-    format.add(new Option('Quadrado','square'));format.add(new Option('Vertical','story'));
+    const format = pickerButton('Formato do cartão', [
+        {value:'square', label:'Quadrado', detail:'1080 × 1080'},
+        {value:'story', label:'Vertical', detail:'1080 × 1920'}
+    ]);
     const status=node('p');
     status.setAttribute('role','status');
     let theme=0, revision=0, file=null;

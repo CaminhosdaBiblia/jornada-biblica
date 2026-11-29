@@ -58,7 +58,7 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .chapter-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 .library-filters{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .library-filters button[aria-pressed=true],.panel>.controls button[aria-pressed=true]{background:#265637;color:#ffedbb;border-color:#f4c878}
-.panel input[type=search],.reader-player select{font:inherit;color:#2b1c0b;border:1px solid #c39451;border-radius:10px;background:#f9e6bb;padding:10px;min-height:44px}
+.panel input[type=search]{font:inherit;color:#2b1c0b;border:1px solid #c39451;border-radius:10px;background:#f9e6bb;padding:10px;min-height:44px}
 .campaign-tile{display:grid;grid-template-columns:80px minmax(0,1fr);text-align:left;align-items:center}
 .campaign-tile .book-cover{height:68px}
 .campaign-tile>span:last-child{padding:8px;min-width:0}
@@ -67,7 +67,6 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .reader-player{position:sticky;top:0;z-index:3;background:#0b261beF;border-bottom:1px solid #b78643;padding:3px 5px}
 .reader-player .controls{grid-template-columns:minmax(0,1fr) auto auto;gap:4px;margin:4px 0}
 .reader-player .btn{font-size:clamp(.75rem,3.4vw,1rem)}
-.reader-player select{padding:5px;font-size:.84rem}
 .reader-player .feedback{margin:5px}
 .reader-text{padding:12px 8px;border:2px double #aa7634;border-radius:11px;background:#f6e5c2;margin:12px 0}
 .reader-verse{display:grid;grid-template-columns:2em minmax(0,1fr);padding:8px 5px;width:100%;background:transparent;border:1px solid transparent;color:#241b0f;text-align:left;line-height:1.55;scroll-margin-top:105px}
@@ -78,7 +77,6 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 #reading-content>a{display:block;margin:4px 0 18px}
 .app nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 .app nav a{font-size:clamp(.65rem,3vw,.93rem)}
-.region-select{width:100%;min-height:47px;padding:8px;color:#24160e;background:#f3d597;border:2px solid #ac783d;border-radius:11px;font:700 1rem Georgia,serif}
 .home-card h2{font-size:1.15rem;margin:0}
 .home-card p{margin:5px 0}
 .home-card progress{width:100%;accent-color:#2c6441}
@@ -99,7 +97,6 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .book-cover[data-mission-art="5"]{box-shadow:inset 0 0 0 5px #d2a365,inset 0 0 0 8px #241833}
 .book-cover[data-mission-art="5"]{background-size:100% 100%,400% 100%}
 
-.region-select:focus-visible{outline:3px solid #fff0ad;outline-offset:3px}
 
 /* Caderno, marcações e revisão */
 .verse-tools{padding:8px;border:1px solid #bc9254;border-radius:10px;background:#203d2a;color:#fff0b9;margin:5px 0}
@@ -123,7 +120,6 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .review-card .hero{margin-top:0}
 
 #verse-card-dialog{width:min(550px,calc(100% - 24px));overflow:auto}
-#verse-card-content select{width:100%;padding:7px;font:inherit;margin-bottom:8px}
 .share-themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px}
 .share-theme{padding:2px;min-width:0;border:1px solid #9b793f;border-radius:6px;background:#fae2ad;color:#261a10;font-size:.74rem;overflow-wrap:anywhere}
 .share-theme[aria-pressed=true]{outline:2px solid #815019;outline-offset:1px}
@@ -184,3 +180,45 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .expedition-steps{padding-inline-start:22px}
 .expedition-steps li{padding:6px 0;border-bottom:1px solid #a7824e55}
 .prayer-book-card .book-cover{max-height:180px;border-radius:8px;margin-bottom:9px}
+
+/* Seletores da Jornada */
+.picker-trigger,.picker-filter,.picker-option,.picker-close,.picker-test{
+    font:inherit;cursor:pointer;border:1px solid #b88b45;border-radius:11px;
+}
+.picker-trigger{
+    min-height:46px;padding:9px 12px;display:inline-flex;align-items:center;
+    justify-content:space-between;gap:12px;background:linear-gradient(#f9e6b3,#dfb878);
+    color:#271b0d;font-weight:bold;text-align:left;
+}
+.picker-trigger::after{content:"⌄";flex:none}
+.picker-trigger:disabled{opacity:.55;cursor:default}
+.campaign-picker .picker-trigger,#verse-card-content .picker-trigger,.panel>.picker-trigger{width:100%}
+.picker-dialog[open]{
+    display:flex;flex-direction:column;gap:12px;box-sizing:border-box;
+    position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);
+    max-width:100%;max-height:86dvh;padding:16px 16px max(16px,env(safe-area-inset-bottom));
+    overflow:hidden;border:3px double #cba061;border-radius:24px 24px 0 0;
+    background:linear-gradient(155deg,#234431,#0c2118 72%);color:#fff0c6;
+    box-shadow:0 -12px 45px #020a0799;
+}
+.picker-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.picker-dialog h2{margin:0;color:inherit;text-align:left;font-size:clamp(1.25rem,5vw,1.8rem);line-height:1.15}
+.picker-close{flex:none;width:44px;height:44px;background:#10271d;color:#ffebba}
+.picker-dialog input{width:100%;min-height:44px;padding:8px 12px;background:#fcf0d4;color:#241a0e;border:1px solid #cda46b;border-radius:10px;font:inherit}
+.picker-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.picker-filter,.picker-test{min-height:42px;padding:6px 10px;background:#19382a;color:#fff0c6}
+.picker-filter[aria-pressed=true]{background:#eace91;color:#281b0d}
+.picker-list{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px;padding:4px}
+.picker-option{
+    min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 12px;
+    background:linear-gradient(145deg,#fff2d2,#eed6a1);color:#2a1e0f;text-align:left;font-weight:bold;
+}
+.picker-option[aria-pressed=true]{background:#285139;color:#fff2cb;border-color:#f5d28e;box-shadow:inset 0 0 0 1px #f5d28e}
+.picker-option small{display:block;font-weight:normal}
+.picker-option .book-cover{width:48px;height:42px;flex:none;border-radius:6px}
+.picker-swatch{width:21px;height:21px;flex:none;border:1px solid #785933;border-radius:50%;background:var(--journal-mark)}
+.picker-check{margin-inline-start:auto}
+.picker-grid{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+.picker-grid .picker-option{justify-content:center;padding-inline:5px;font-variant-numeric:tabular-nums}
+.picker-grid .picker-empty{grid-column:1/-1}
+.picker-trigger:focus-visible,.picker-dialog :focus-visible{outline:2px solid #f6c967;outline-offset:2px}

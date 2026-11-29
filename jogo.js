@@ -89,18 +89,15 @@ function mapView(regionKey) {
     const picker=node('div','','campaign-picker');
     const label=node('label','Livro da campanha');
     label.htmlFor='campaign-book';
-    const select=node('select','','region-select');
-    select.id='campaign-book';
-    for (const [key,book] of campaignBooks) {
-        const group = book.testament === 'new' ? 'Novo Testamento' : 'Antigo Testamento';
-        if (select.lastElementChild?.label !== group) {
-            const options = node('optgroup');
-            options.label = group;
-            select.append(options);
-        }
-        select.lastElementChild.append(new Option(book.label+' · '+book.primary.filter(m=>progress.completed.includes(m.key)).length+'/5',key));
-    }
-    select.value=campaignBooks.has(regionKey) ? regionKey : selectedRegion();
+    const options = bookChoices().map(option => {
+        const book = campaignBooks.get(option.value);
+        const completed = book.primary.filter(mission => progress.completed.includes(mission.key)).length;
+        return {...option, detail: completed + '/5 missões concluídas'};
+    });
+    const select = pickerButton('Livro da campanha', options, {
+        value: campaignBooks.has(regionKey) ? regionKey : selectedRegion(), search:'Buscar livro', books:true
+    });
+    select.id = 'campaign-book';
     const booksNav=node('div','','campaign-book-nav');
     const previous=button('← Livro anterior',()=>move(-1),'btn secondary');
     const next=button('Próximo livro →',()=>move(1),'btn secondary');
@@ -398,6 +395,7 @@ function updateHud() {
     document.getElementById('progress').textContent = '✦ ' + mainCampaign.filter(m=>progress.completed.includes(m.key)).length + '/' + mainCampaign.length + ' missões';
 }
 function render() {
+    document.querySelector('.picker-dialog[open]')?.close();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (reading.open) reading.close();
     root.replaceChildren();

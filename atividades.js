@@ -111,9 +111,9 @@ function connectionsView(key,chapter,verse) {
 }
 function prayerView(initialBook) {
     const section=panel('Orações por livro');
-    const picker=node('select','','region-select');picker.setAttribute('aria-label','Livro da oração');
-    for(const book of bibleBooks)picker.add(new Option(book.label,book.key));
-    picker.value=prayerBooks[initialBook]?initialBook:'genesis';
+    const picker = pickerButton('Livro da oração', bookChoices().map(option => ({
+        ...option, detail: prayerBooks[option.value].length + ' orações'
+    })), {value:prayerBooks[initialBook]?initialBook:'genesis', search:'Buscar livro', books:true});
     const list=node('div');
     const speech=window.speechSynthesis;
     const feedback=node('p','','feedback');feedback.setAttribute('role','status');

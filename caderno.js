@@ -62,12 +62,13 @@ function verseTools(book,chapter,number,text,row) {
 function notebookView() {
     const section=panel('Meu caderno');
     const toolbar=node('div','','controls inline');
-    const bookFilter=node('select');bookFilter.setAttribute('aria-label','Filtrar por livro');
-    bookFilter.add(new Option('Todos os livros',''));
-    for(const book of bibleBooks)bookFilter.add(new Option(book.label,book.key));
-    const colorFilter=node('select');colorFilter.setAttribute('aria-label','Filtrar por cor');
-    colorFilter.add(new Option('Todas as cores',''));
-    for(const [key,label] of Object.entries(colors))colorFilter.add(new Option(label,key));
+    const bookFilter = pickerButton('Filtrar por livro', [
+        {value:'', label:'Todos os livros'}, ...bookChoices()
+    ], {search:'Buscar livro', books:true});
+    const colorFilter = pickerButton('Filtrar por cor', [
+        {value:'', label:'Todas as cores'},
+        ...Object.entries(colors).map(([value,label]) => ({value,label,mark:value}))
+    ]);
     toolbar.append(bookFilter,colorFilter);
     const tabs=node('div','','controls inline');
     let mode='color';

@@ -60,3 +60,9 @@ Após a publicação, confira Ajustes > Verificar atualizações no jogo.
 - Seletores com o visual da Jornada na Bíblia, nas orações, no mapa, no caderno e nos cartões.
 - Busca e filtros nos livros, grade para capítulos e teste de velocidade da narração.
 - A instalação e o compartilhamento final continuam usando as telas do aparelho.
+
+## Versão 3.7.0
+
+- Biblioteca bíblica com atalhos ilustrados, filtros curtos e galeria com rolagem própria.
+- Início compacto com arte adaptável, próxima missão, progresso e atalhos.
+- Cabeçalho e navegação sempre visíveis, com rolagem interna em Orações, Caderno e Conquistas.

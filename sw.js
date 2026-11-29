@@ -1,5 +1,5 @@
 const prefix = 'caminhos-biblia:' + new URL(self.registration.scope).pathname + ':';
-const cacheKey = prefix + '3.6.0';
+const cacheKey = prefix + '3.7.0';
 const files = ['index.html','style.css','seletores.js','atividades.js','oracoes.js','caderno.js','cartoes.js','assets/cartao-floresta.webp','assets/cartao-marfim.webp','assets/devocional-jardim.webp','assets/prayer.webp','historia.js','campanha.js','trilhas.js','biblia.js','leitor.js','jogo.js','ajustes.js','manifest.webmanifest',
     'LICENCA-BIBLIA-LIVRE.md','assets/icon-192.png','assets/icon-512.png','assets/capa-compartilhamento.jpg',
     ...['mapa','arca','diluvio','arco','travessia','ester','paulo','joao','mapa-paulo'].map(key=>'assets/'+key+'.webp')];

@@ -76,9 +76,12 @@ function notebookView() {
         const item=button(label,()=>{mode=key;draw();},'btn secondary');
         item.dataset.mode=key;tabs.append(item);
     }
-    const list=node('div','','journal-list');
+    section.classList.add('list-screen');
+    const list=scrollingList('Registros do caderno');
+    list.classList.add('journal-list');
     function draw(){
         list.replaceChildren();
+        list.scrollTop=0;
         for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
         for(const book of bibleBooks){
             if(bookFilter.value&&bookFilter.value!==book.key)continue;

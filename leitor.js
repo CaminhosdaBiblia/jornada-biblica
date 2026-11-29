@@ -34,23 +34,27 @@ function bibleHref(key, chapter, verse=1) {
 }
 function readerLibrary() {
     const section = panel('Bíblia da Jornada');
-    const toolbar = node('div','', 'controls');
-    toolbar.append(button('Orações por livro',()=>{location.hash='oracoes';},'btn secondary'));
-    toolbar.append(button('Versículos conectados',()=>{location.hash='conexoes';},'btn secondary'));
-    toolbar.append(button('Meu caderno',()=>{location.hash='caderno';},'btn secondary'));
-    toolbar.append(button('Continuar leitura',()=>{
-        location.hash = bibleHref(readerState.book,readerState.chapter,readerState.verse);
-    }));
+    section.classList.add('list-screen','bible-library');
+    const toolbar = node('div','','compact-shortcuts');
+    toolbar.append(
+        shortcut('Ler',shortcutIcons.read,()=>{
+            location.hash=bibleHref(readerState.book,readerState.chapter,readerState.verse);
+        }),
+        shortcut('Orações',shortcutIcons.pray,()=>{location.hash='oracoes';}),
+        shortcut('Conexões',shortcutIcons.chain,()=>{location.hash='conexoes';}),
+        shortcut('Caderno',shortcutIcons.note,()=>{location.hash='caderno';})
+    );
     const search = node('input');
     search.type='search';search.placeholder='Buscar livro ou referência';
     search.setAttribute('aria-label','Buscar livro ou referência');
-    toolbar.append(search);section.append(toolbar);
+    section.append(toolbar,search);
     const filters = node('div','', 'controls inline library-filters');
+    const shelf = scrollingList('Livros da Bíblia');
     const results = node('div','', 'book-gallery');
     const feedback = node('p','', 'feedback');
     feedback.setAttribute('role','status');
     let testament = '';
-    for (const [value,label] of [['','Todos'],['old','Antigo Testamento'],['new','Novo Testamento']]) {
+    for (const [value,label] of [['','Todos'],['old','Antigo'],['new','Novo']]) {
         const filter = button(label,()=>{
             testament=value;
             for(const item of filters.children) item.setAttribute('aria-pressed',String(item===filter));
@@ -61,6 +65,7 @@ function readerLibrary() {
     }
     function display() {
         results.replaceChildren();
+        shelf.scrollTop=0;
         const query = readerNormalize(search.value);
         const ref = /^(.+?)\s+(\d+)(?::(\d+))?$/.exec(query);
         for (const book of bibleBooks) {
@@ -78,7 +83,8 @@ function readerLibrary() {
         feedback.textContent = results.childElementCount ? '' : 'Nenhum livro ou referência encontrado.';
     }
     search.addEventListener('input',display);
-    section.append(filters,feedback,results);display();
+    shelf.append(feedback,results);
+    section.append(filters,shelf);display();
 }
 function chapterList(book) {
     const section = panel(book.label);

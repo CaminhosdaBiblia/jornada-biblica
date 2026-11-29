@@ -25,6 +25,24 @@ function button(label, callback, css = 'btn') {
     control.addEventListener('click',callback);
     return control;
 }
+function shortcut(label, path, action) {
+    const control = button('',action,'compact-shortcut');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const stroke = document.createElementNS(svg.namespaceURI,'path');
+    stroke.setAttribute('d',path);
+    svg.append(stroke);
+    control.append(svg,node('span',label));
+    return control;
+}
+const shortcutIcons = {
+    read:'M12 5v15M12 5C8 2 4 3 2 4v14c3-1 7-1 10 2 3-3 7-3 10-2V4c-2-1-6-2-10 1Z',
+    pray:'M4 20l4-6 2-9c.4-2 2-2 2 0v8M20 20l-4-6-2-9c-.4-2-2-2-2 0v8m0 0-3 6-4 3m7-9 3 6 4 3',
+    chain:'M10 13l4-4m-6 7-1 1a3 3 0 0 1-4-4l5-5a3 3 0 0 1 4 0m4 0 1-1a3 3 0 0 1 4 4l-5 5a3 3 0 0 1-4 0',
+    note:'M13 4H4v16h16v-9m-10 4 1-4L19 3l3 3-8 8-4 1Z',
+    map:'m2 7 6-3 8 3 6-3v14l-6 3-8-3-6 3V7Zm6-3v14m8-11v14'
+};
 function art(key) {
     const image = node('img');
     image.src = './assets/' + key + '.webp';
@@ -35,6 +53,13 @@ function showImage(key) {
     const frame = node('div','', 'hero');
     frame.append(art(key));
     return frame;
+}
+function scrollingList(label) {
+    const list = node('div','','scrolling-list');
+    list.tabIndex = 0;
+    list.setAttribute('role','region');
+    list.setAttribute('aria-label',label);
+    return list;
 }
 function panel(title) {
     const section = node('section','', 'panel');
@@ -348,31 +373,35 @@ function play(mission, practice=false) {
 }
 function home() {
     const section=panel('Jornada Bíblica');
-    section.append(showImage('mapa'));
+    section.classList.add('compact-home');
+    const hero=showImage('mapa');
+    hero.classList.add('compact-hero');
+    hero.append(section.firstElementChild);
+    section.append(hero);
     const next=nextInRegion(selectedRegion()) || nextMission();
-    const controls=node('div','','controls');
-    controls.append(button(progress.completed.length?'Continuar jornada':'Começar jornada',()=>{
+    section.append(button(progress.completed.length?'Continuar jornada':'Começar jornada',()=>{
         location.hash=next?'missao/'+next.key:'jornada';
-    }));
-    controls.classList.add('inline');
-    controls.append(button('Expedição da semana',()=>{location.hash='expedicao';},'btn secondary'),
-        button('Diário da jornada',()=>{location.hash='diario';},'btn secondary'),
-        button('Orações',()=>{location.hash='oracoes';},'btn secondary'));
-    section.append(controls);
-    const summary=node('section','','parchment home-card');
+    },'btn home-primary'));
+    const summary=node('section','','home-progress');
     const meter=node('progress');
     const completed=mainCampaign.filter(m=>progress.completed.includes(m.key)).length;
     meter.value=completed;meter.max=mainCampaign.length;
     meter.setAttribute('aria-label','Progresso da jornada');
-    summary.append(node('h2','Progresso da jornada'),node('p',completed+' de '+mainCampaign.length+' missões da campanha'),meter);
-    section.append(summary);
+    summary.append(node('p',completed+' de '+mainCampaign.length+' missões'),meter);
     if (next) {
         const card=button('',()=>{location.hash='missao/'+next.key;},'campaign-tile home-next');
         const info=node('span');
         info.append(node('small','Próxima missão'),node('strong',next.name));
         card.append(missionImage(next),info);section.append(card);
     }
-    section.append(button('Retomar leitura',()=>{location.hash=bibleHref(readerState.book,readerState.chapter,readerState.verse);},'btn secondary home-next'));
+    const shortcuts=node('div','','compact-shortcuts');
+    shortcuts.append(
+        shortcut('Ler Bíblia',shortcutIcons.read,()=>{location.hash=bibleHref(readerState.book,readerState.chapter,readerState.verse);}),
+        shortcut('Orações',shortcutIcons.pray,()=>{location.hash='oracoes';}),
+        shortcut('Expedição',shortcutIcons.map,()=>{location.hash='expedicao';}),
+        shortcut('Diário',shortcutIcons.note,()=>{location.hash='diario';})
+    );
+    section.append(summary,shortcuts);
 }
 function album() {
     const section = panel('Álbum da Jornada');
@@ -382,14 +411,17 @@ function album() {
         if(!book.primary.every(m=>progress.completed.includes(m.key)))continue;
         achievements.append(button('Cartão · '+book.label+' concluído',()=>showVerseCard('5 de 5 missões concluídas',book.label+' concluído','Cartão da conquista'),'btn secondary'));
     }
-    section.append(achievements);
+    section.classList.add('list-screen');
+    const shelf=scrollingList('Ilustrações e cartões');
+    shelf.append(achievements);
     const gallery = node('div','', 'album');
     for (const mission of missions) {
         if (!progress.completed.includes(mission.key)) continue;
         const card = node('article');card.append(missionImage(mission),node('h2',mission.name));
         gallery.append(card);
     }
-    section.append(gallery.childElementCount ? gallery : node('p','Conclua sua primeira missão para guardar a ilustração no álbum.','parchment'));
+    shelf.append(gallery.childElementCount ? gallery : node('p','Conclua sua primeira missão para guardar a ilustração no álbum.','parchment'));
+    section.append(shelf);
 }
 function updateHud() {
     document.getElementById('progress').textContent = '✦ ' + mainCampaign.filter(m=>progress.completed.includes(m.key)).length + '/' + mainCampaign.length + ' missões';
@@ -432,7 +464,7 @@ function render() {
         mapView(mission.campaignBook).textContent=lockMessage(mission,prerequisite(mission));
     }
     else home();
-    window.scrollTo(0,0);
+    root.scrollTop=0;
     root.focus({preventScroll:true});
 }
 window.addEventListener('hashchange',render);

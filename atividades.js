@@ -114,12 +114,13 @@ function prayerView(initialBook) {
     const picker = pickerButton('Livro da oração', bookChoices().map(option => ({
         ...option, detail: prayerBooks[option.value].length + ' orações'
     })), {value:prayerBooks[initialBook]?initialBook:'genesis', search:'Buscar livro', books:true});
-    const list=node('div');
+    section.classList.add('list-screen');
+    const list=scrollingList('Orações do livro');
     const speech=window.speechSynthesis;
     const feedback=node('p','','feedback');feedback.setAttribute('role','status');
     let playback=0;
     function draw(){
-        playback++;speech?.cancel();list.replaceChildren();feedback.textContent='';
+        playback++;speech?.cancel();list.replaceChildren();list.scrollTop=0;feedback.textContent='';
         const key=picker.value;
         for(const [i,[title,paragraphs]] of prayerBooks[key].entries()){
             const card=node('article','','parchment activity-paper prayer-book-card');
@@ -152,7 +153,8 @@ function prayerView(initialBook) {
         }
     }
     picker.addEventListener('change',()=>{history.replaceState(null,'','#oracoes/'+picker.value);draw();});
-    section.append(picker,feedback,list);
+    section.append(picker,feedback);
     if(!gamePreferences.narration)section.append(node('p','A narração está desativada em Ajustes.'));
+    section.append(list);
     draw();
 }

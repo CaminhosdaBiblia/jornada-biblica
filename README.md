@@ -39,3 +39,18 @@ O pacote completo deve ser extraído na raiz de CaminhosdaBiblia/jornada-biblica
 A tela Ajustes mostra o progresso da campanha, um atalho para o álbum e
 grupos de Preferências e Aplicativo. Publique o conteúdo do ZIP na raiz
 do repositório e verifique a atualização no jogo.
+
+## Versão 3.5.0
+
+- Início oferece Expedição da semana, Diário da jornada e Orações.
+- A expedição alterna quatro roteiros semanais de três etapas. Seu
+  progresso é separado da campanha e das revisões.
+- O diário registra novos capítulos abertos e novas missões concluídas
+  a partir desta versão.
+- Em Bíblia, abra Versículos conectados ou toque em Conexões junto a um
+  versículo. Conquistas oferece um cartão para cada livro concluído.
+- Orações reaproveita as três orações de cada livro da Biblioteca Bíblica,
+  com leitura, narração no navegador e cartão compartilhável.
+
+Extraia o ZIP e envie os arquivos à raiz de CaminhosdaBiblia/jornada-biblica.
+Após a publicação, confira Ajustes > Verificar atualizações no jogo.

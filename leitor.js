@@ -35,6 +35,8 @@ function bibleHref(key, chapter, verse=1) {
 function readerLibrary() {
     const section = panel('Bíblia da Jornada');
     const toolbar = node('div','', 'controls');
+    toolbar.append(button('Orações por livro',()=>{location.hash='oracoes';},'btn secondary'));
+    toolbar.append(button('Versículos conectados',()=>{location.hash='conexoes';},'btn secondary'));
     toolbar.append(button('Meu caderno',()=>{location.hash='caderno';},'btn secondary'));
     toolbar.append(button('Continuar leitura',()=>{
         location.hash = bibleHref(readerState.book,readerState.chapter,readerState.verse);
@@ -94,10 +96,12 @@ function chapterView(book,chapter,requestedVerse) {
     const verses = bibleText[book.key][chapter-1];
     if (!verses) {chapterList(book);return;}
     const section = panel(book.label+' '+chapter);
+    logActivity('readings',book.key+'/'+chapter);
     section.classList.add('bible-reader');
     const bookMenu = node('div','','controls inline');
     bookMenu.append(button('Todos os livros',()=>{location.hash='#biblia';},'btn secondary'),
         button('Escolher capítulo',()=>{location.hash='#biblia/'+book.key;},'btn secondary'));
+    bookMenu.append(button('Orações de '+book.label,()=>{location.hash='oracoes/'+book.key;},'btn secondary'));
     section.append(bookMenu);
     const frame=node('div','','hero reader-cover');frame.append(bookCover(book.key));section.append(frame);
     const player=node('section','','reader-player');

@@ -176,3 +176,11 @@ dialog{max-width:min(530px,calc(100vw - 24px));max-height:86dvh;background:#f8e3
 .settings-about p{margin:6px 4px}
 .settings-about a{display:inline-block;margin:3px 4px 9px;color:inherit}
 .settings-page .feedback{margin:0}
+.activity-paper{margin:11px 0;text-align:left;line-height:1.5}
+.activity-paper h2,.activity-paper h3{margin:3px 0 7px}
+.activity-paper .btn{margin-bottom:5px}
+.diary-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:.86rem;margin:12px 0}
+.diary-week strong{display:block;color:#1b5032;font-size:1.1rem}
+.expedition-steps{padding-inline-start:22px}
+.expedition-steps li{padding:6px 0;border-bottom:1px solid #a7824e55}
+.prayer-book-card .book-cover{max-height:180px;border-radius:8px;margin-bottom:9px}

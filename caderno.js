@@ -56,6 +56,7 @@ function verseTools(book,chapter,number,text,row) {
     favorite.setAttribute('aria-pressed',String(!!record.favorite));
     noteField.value=record.note||'';
     editor.append(noteField,button('Guardar anotação',()=>{record.note=noteField.value.trim();save(record.note?'Anotação salva.':'Anotação removida.');},'small'));
+    actions.append(button('Conexões',()=>{location.hash='conexoes/'+id;},'small'));
     box.append(actions,palette,editor,status);row.after(box);
 }
 function notebookView() {

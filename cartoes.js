@@ -17,7 +17,8 @@ function wrapVerse(ctx,text,width) {
     if (line) lines.push(line);
     return lines;
 }
-function showVerseCard(text,ref) {
+function showVerseCard(text,ref,heading='Compartilhar versículo') {
+    document.getElementById('verse-card-heading').textContent=heading;
     const dialog=document.getElementById('verse-card-dialog');
     const content=document.getElementById('verse-card-content');
     content.replaceChildren();

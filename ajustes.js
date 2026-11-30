@@ -1,4 +1,4 @@
-const gameVersion='3.9.0';
+const gameVersion='3.9.1';
 
 async function installJourneyApp(status) {
     if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
@@ -17,17 +17,21 @@ function applyPreferences() {
     document.documentElement.toggleAttribute('data-reduced-motion',gamePreferences.reducedMotion);
 }
 applyPreferences();
-let installation, registration, waitingSeen, dismissed, applying=false;
+let installation, registration, dismissed, applying=false;
 let updateStatus='Abra o jogo online para verificar atualizações.';
+let updateFeedback;
 const updateBanner=document.getElementById('update-banner');
+const observedWorkers=new WeakSet();
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installation=event;});
 window.addEventListener('appinstalled',()=>{installation=null;});
+
 function showUpdate() {
     const waiting=registration?.waiting;
-    waitingSeen=waiting;
     updateBanner.hidden=!waiting||waiting===dismissed;
     updateBanner.querySelector('button')?.toggleAttribute('disabled',applying);
+    if (waiting && updateFeedback) updateFeedback.textContent='Nova versão pronta para aplicar.';
 }
+
 function applyUpdate() {
     if (!registration?.waiting || applying) return;
     applying=true;
@@ -35,32 +39,49 @@ function applyUpdate() {
     registration.waiting.postMessage('APLICAR_ATUALIZACAO');
     showUpdate();
 }
-async function checkGameUpdate() {
-    if (!registration) return updateStatus;
+
+function watchUpdateWorker() {
+    const worker=registration.installing;
+    if (!worker || observedWorkers.has(worker)) return;
+    observedWorkers.add(worker);
+    worker.addEventListener('statechange',()=>{
+        showUpdate();
+        if (worker.state==='redundant' && !registration.waiting && updateFeedback) {
+            updateFeedback.textContent='A atualização não foi preparada. Tente novamente. Se continuar, confira os arquivos publicados.';
+        }
+    });
+}
+
+async function checkGameUpdate(status) {
+    updateFeedback=status;
+    if (!registration) {
+        status.textContent=updateStatus;
+        return;
+    }
+    status.textContent='Verificando…';
+    dismissed=null;
     try {
         await registration.update();
-        if (registration.waiting) {
-            dismissed=null;showUpdate();
-            return 'Nova versão pronta para aplicar.';
-        }
-        return registration.installing?'Preparando a nova versão…':'Você está com a versão mais recente.';
-    } catch { return 'Não foi possível verificar. Tente novamente com internet.'; }
+        watchUpdateWorker();
+        if (registration.waiting) showUpdate();
+        else if (registration.installing) status.textContent='Preparando a nova versão…';
+        else if (status.textContent==='Verificando…') status.textContent='Você está com a versão mais recente.';
+    } catch {
+        status.textContent='Não foi possível verificar. Tente novamente com internet.';
+    }
 }
+
 function startGameUpdates() {
     updateBanner.append(node('h2','Nova versão disponível'),node('p','A atualização está pronta para aplicar.'));
     const controls=node('div','','controls inline');
-    controls.append(button('Atualizar agora',applyUpdate),button('Depois',()=>{dismissed=waitingSeen;showUpdate();},'btn secondary'));
+    controls.append(button('Atualizar agora',applyUpdate),button('Depois',()=>{dismissed=registration?.waiting;showUpdate();},'btn secondary'));
     updateBanner.append(controls);
     if (!('serviceWorker' in navigator)||location.protocol==='file:') return;
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(value=>{
         registration=value;
-        function watch() {
-            registration.installing?.addEventListener('statechange',()=>{
-                if (registration.waiting && navigator.serviceWorker.controller) showUpdate();
-            });
-        }
-        registration.addEventListener('updatefound',watch);
-        watch();showUpdate();
+        registration.addEventListener('updatefound',watchUpdateWorker);
+        watchUpdateWorker();
+        showUpdate();
         updateStatus='Verifique quando estiver online.';
         document.addEventListener('visibilitychange',()=>{
             if (!document.hidden) registration.update().catch(()=>{});
@@ -100,9 +121,7 @@ function settingsView() {
     const status=node('p','','feedback');
     status.setAttribute('role','status');
     const controls=node('section','','settings-group');
-    controls.append(node('h2','Aplicativo'),button('Instalar aplicativo',()=>installJourneyApp(status),'settings-row settings-action'),button('Verificar atualizações',async()=>{
-        status.textContent='Verificando…';status.textContent=await checkGameUpdate();
-    },'settings-row settings-action'));
+    controls.append(node('h2','Aplicativo'),button('Instalar aplicativo',()=>installJourneyApp(status),'settings-row settings-action'),button('Verificar atualizações',()=>checkGameUpdate(status),'settings-row settings-action'));
     controls.children[1].dataset.icon='↓';
     controls.children[2].dataset.icon='↻';
     section.append(controls,status);

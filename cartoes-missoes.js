@@ -78,14 +78,14 @@ function showMissionVerse(mission) {
     });
 }
 
-function showMissionStory(mission) {
+function showMissionStory(mission,index=0) {
     const cards=missionStories[mission.key].map(([title,text,ref,art],i)=>({
         kind:'scene',story:mission.name,title,text,ref,scene:i+1,
         background:['Arte da cena',art+'.webp','#fff3cf',false]
     }));
     openCardEditor({
         heading:'História em 3 cartões',cards,background:cards[0].background,
-        choices:{title:'Cena da história',items:cards.map((card,i)=>({
+        choices:{title:'Cena da história',index,items:cards.map((card,i)=>({
             value:String(i),label:card.scene+'/3 · '+card.title,detail:card.ref
         }))}
     });
@@ -212,7 +212,7 @@ function paintJourneyCard(ctx,card,image,position,width,height,campaign) {
             cardPlate(ctx,'Jornada Bíblica · '+card.ref,85,height*.885,width-170,72);
         } else {
             paintGoldSeal(ctx,middle,height*.22,Math.min(170,height*.117));
-            cardPlate(ctx,card.kind==='book'?'COLEÇÃO DA JORNADA':'MISSÃO CONCLUÍDA',85,height*.425,width-170,78);
+            cardPlate(ctx,card.kind==='book'?'COLEÇÃO DA JORNADA':card.kind==='duo'?'JORNADA EM DUPLA':'MISSÃO CONCLUÍDA',85,height*.425,width-170,78);
             ctx.fillStyle='#fff2ce';
             cardText(ctx,card.title,middle,height*.607,890,height*.16,91,'bold');
             cardPlate(ctx,card.ref || card.text,185,height*.705,width-370,74);

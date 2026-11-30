@@ -230,7 +230,8 @@ function launch(mission) {
     const controls = node('div','', 'controls');
     controls.append(button(progress.drafts[mission.key] ? 'Continuar missão' : 'Começar missão',()=>{location.hash = 'jogar/' + mission.key;}),
         button('Ler ' + refLabel(mission.ref,false),()=>showReading(mission),'btn secondary'));
-    controls.append(button('Convidar para jogar',()=>showMissionInvite(mission),'btn secondary'));
+    controls.append(button('Convidar para jogar',()=>showMissionInvite(mission),'btn secondary'),
+        button('Jogar em dupla',()=>startDuo(mission),'btn secondary'));
     if (gamePreferences.narration && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
         controls.append(button('Ouvir introdução',()=>{
             const utterance = new SpeechSynthesisUtterance(mission.intro);
@@ -263,12 +264,12 @@ function invitationView(mission) {
     status.setAttribute('role','status');
     section.append(controls,status);
 }
-function victory(mission, section, practice) {
+function victory(mission, section, practice, duo) {
     let expeditionFinished=false;
     if (practice==='expedition') {
         const state=currentExpedition();
         expeditionFinished=[0,2].includes(state.step)&&state.route[state.step===0?3:4]===mission.key&&completeExpedition(state);
-    } else if (practice!=='invite') recordReview(mission,false);
+    } else if (practice!=='invite' && practice!=='duo') recordReview(mission,false);
     if (!practice) {
         if (!progress.completed.includes(mission.key)) {
             progress.completed.push(mission.key);
@@ -276,16 +277,27 @@ function victory(mission, section, practice) {
         }
         delete progress.drafts[mission.key];persist();
     }
+    const duoSaved=duo && finishDuo(mission,duo);
     updateHud();
-    section.replaceChildren(node('h1',practice==='expedition'?(expeditionFinished?'Etapa concluída':'Expedição atualizada'):practice==='invite'?'Desafio concluído':practice?'Revisão concluída':'Missão concluída'),missionHero(mission),node('p',mission.explanation,'parchment'));
+    section.replaceChildren(node('h1',practice==='expedition'?(expeditionFinished?'Etapa concluída':'Expedição atualizada'):(practice==='invite'||practice==='duo')?'Desafio concluído':practice?'Revisão concluída':'Missão concluída'),missionHero(mission),node('p',mission.key===interactiveMissionKey && practice!=='expedition' && practice!==true
+        ? 'A filha do faraó encontrou Moisés no cesto. A irmã dele ofereceu ajuda e chamou a própria mãe, que recebeu o menino para amamentá-lo.'
+        : mission.explanation,'parchment'));
     const controls = node('div','', 'controls');
     const next = nextMission();
     if (practice==='expedition') controls.append(button('Voltar à expedição',()=>{location.hash='expedicao';}));
+    else if (practice==='duo') {
+        if(!duoSaved)section.append(node('p','O aparelho não conseguiu salvar a conclusão da dupla.','feedback'));
+        controls.append(journeyLink('Ver dupla','dupla/'+mission.key+'/'+duo,'btn'));
+    }
     else if (practice==='invite') controls.append(button('Voltar ao convite',()=>{location.hash='convite/'+mission.key;}));
     else if (practice) controls.append(button('Voltar à revisão',()=>{location.hash='revisao';}));
     else if (next) controls.append(button('Próxima missão',()=>{location.hash = 'missao/' + next.key;}));
     controls.append(button('Ler a passagem',()=>showReading(mission),'btn secondary'),
         button('Abrir Álbum da Jornada',()=>{location.hash = 'conquistas';},'btn secondary'));
+    controls.append(journeyLink('Escrever reflexão','reflexao/'+mission.key));
+    if(mission.key===interactiveMissionKey) {
+        controls.append(journeyLink('Ler Êxodo 2:1–10','biblia/exodo/2/1'),journeyLink('Mapa das conexões','mapa-conexoes'));
+    }
     appendMissionResultCards(controls,mission,progress.completed.includes(mission.key));
     section.append(controls);
     section.querySelector('h1').tabIndex = -1;
@@ -300,7 +312,7 @@ function note(section, mission) {
     section.append(text,help);
     return text;
 }
-function placement(section, mission, practice) {
+function placement(section, mission, practice, duo) {
     const board = node('div','', 'gameboard');
     const choices = node('div','', 'cards');
     const slots = node('div','', 'slots');
@@ -318,8 +330,8 @@ function placement(section, mission, practice) {
     } else board.append(slots);
     section.append(board);
     const confirm = button('Confirmar ' + (mission.spots ? 'escolhas' : 'ordem'),()=>{
-        if (values.every((value,i)=>value===mission.solution[i])) victory(mission,section,practice);
-        else {if(practice!=='expedition'&&practice!=='invite')recordReview(mission,true);feedback.textContent = 'Ainda há elementos fora do lugar. Você pode mudar a ordem ou pedir uma pista.';}
+        if (values.every((value,i)=>value===mission.solution[i])) victory(mission,section,practice,duo);
+        else {if(practice!=='expedition'&&practice!=='invite'&&practice!=='duo')recordReview(mission,true);feedback.textContent = 'Ainda há elementos fora do lugar. Você pode mudar a ordem ou pedir uma pista.';}
     });
     const reset = button('Limpar posições',()=>{
         values.fill(null);selected=undefined;save();
@@ -375,7 +387,7 @@ function placement(section, mission, practice) {
     }
     render();
 }
-function quiz(section, mission, practice) {
+function quiz(section, mission, practice, duo) {
     if (mission.key === 'paulo') {
         const route = node('div','', 'route-map');
         for (const stop of ['Trôade','Samotrácia','Neápolis','?']) route.append(node('span',stop));
@@ -384,20 +396,24 @@ function quiz(section, mission, practice) {
     const answers = node('div','', 'controls');
     for (const [id,label] of mission.options) {
         answers.append(button(label,()=>{
-            if (id===mission.solution) victory(mission,section,practice);
-            else {if(practice!=='expedition'&&practice!=='invite')recordReview(mission,true);feedback.textContent = 'Essa opção não corresponde à passagem. Tente novamente ou consulte o texto.';}
+            if (id===mission.solution) victory(mission,section,practice,duo);
+            else {if(practice!=='expedition'&&practice!=='invite'&&practice!=='duo')recordReview(mission,true);feedback.textContent = 'Essa opção não corresponde à passagem. Tente novamente ou consulte o texto.';}
         }));
     }
     section.append(answers);
     const feedback = note(section,mission);
 }
-function play(mission, practice=false) {
+function play(mission, practice=false, duo) {
+    if(mission.key===interactiveMissionKey && practice!==true && practice!=='expedition') {
+        playInteractiveMission(mission,practice,duo);
+        return;
+    }
     const section = panel(mission.mode);
     section.prepend(node('p',mission.name,'mode'));
     if (!['arca','travessia','paulo'].includes(mission.key)) section.append(missionHero(mission));
     section.append(node('p',mission.prompt,'parchment'));
-    if (Array.isArray(mission.solution)) placement(section,mission,practice);
-    else quiz(section,mission,practice);
+    if (Array.isArray(mission.solution)) placement(section,mission,practice,duo);
+    else quiz(section,mission,practice,duo);
 }
 function home() {
     const section=panel('Jornada Bíblica');
@@ -434,7 +450,10 @@ function home() {
 }
 function album() {
     const section = panel('Álbum da Jornada');
-    section.append(button('Revisar missões',()=>{location.hash='revisao';},'btn secondary home-next'));
+    const shortcuts=node('div','','controls inline album-shortcuts');
+    shortcuts.append(journeyLink('Mostruário','mostruario','btn'),journeyLink('Revisar missões','revisao'),
+        journeyLink('Minhas duplas','duplas'));
+    section.append(shortcuts);
     const achievements=node('div','','controls');
     for(const book of campaignBooks.values()){
         if(!book.primary.every(m=>progress.completed.includes(m.key)))continue;
@@ -467,7 +486,10 @@ function render() {
     root.replaceChildren();
     const [view,key,chapter,verse] = location.hash.slice(1).split('/');
     const i = missions.findIndex(mission=>mission.key===key);
-    const navTarget = view==='caderno' ? 'biblia' : ['revisao','praticar'].includes(view) ? 'conquistas' : ['missao','jogar','convite','desafio'].includes(view) ? 'jornada' : view || 'inicio';
+    const navTarget = ['caderno','mapa-conexoes','conexoes'].includes(view) ? 'biblia'
+        : ['revisao','praticar','mostruario','colecao','duplas'].includes(view) ? 'conquistas'
+        : ['missao','jogar','convite','desafio','dupla','dupla-convite','dupla-jogar','dupla-receber'].includes(view) ? 'jornada'
+        : ['diario','reflexao'].includes(view) ? 'inicio' : view || 'inicio';
     for (const link of document.querySelectorAll('nav a')) {
         if (link.hash === '#'+navTarget) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
@@ -476,6 +498,18 @@ function render() {
     if (view==='jornada') mapView(key);
     else if (view==='biblia') openBible(key,chapter,verse);
     else if (view==='conquistas') album();
+    else if (view==='mapa-conexoes') connectionsMap();
+    else if (view==='mostruario') showcaseView();
+    else if (view==='colecao' && i>=0) collectionSceneView(missions[i],Number(chapter)-1);
+    else if (view==='reflexao' && i>=0) reflectionView(missions[i]);
+    else if (view==='duplas') duoList();
+    else if (view==='dupla' && i>=0) duoView(missions[i],chapter);
+    else if (view==='dupla-convite' && i>=0) duoInviteView(missions[i],chapter);
+    else if (view==='dupla-receber' && i>=0) duoReceiveView(missions[i],chapter,verse);
+    else if (view==='dupla-jogar' && i>=0) {
+        if(duoById(chapter)?.mission===key)play(missions[i],'duo',chapter);
+        else duoUnavailable();
+    }
     else if (view==='caderno') notebookView();
     else if (view==='revisao') reviewView();
     else if (view==='ajustes') settingsView();

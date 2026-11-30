@@ -110,7 +110,7 @@ function openCardEditor({heading,cards,background,choices,link,progress}) {
     status.setAttribute('role','status');
     const progressToggle=node('input');
     progressToggle.type='checkbox';
-    let current=0, theme=0, revision=0, files=[], sequence=null, canvases=[];
+    let current=choices?.index ?? 0, theme=0, revision=0, files=[], sequence=null, canvases=[];
 
     const download=button('Baixar PNG',()=>{if(files[current])downloadCard(files[current]);},'btn secondary');
     const share=button(link ? 'Compartilhar convite' : 'Compartilhar imagem',()=>send(false));
@@ -143,7 +143,7 @@ function openCardEditor({heading,cards,background,choices,link,progress}) {
         linkField.addEventListener('focus',()=>linkField.select());
     }
     if(choices) {
-        const chooser=pickerButton(choices.title,choices.items);
+        const chooser=pickerButton(choices.title,choices.items,{value:String(current)});
         chooser.addEventListener('change',()=>{
             current=Number(chooser.value);
             if(isSequence) {

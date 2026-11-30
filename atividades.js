@@ -39,6 +39,7 @@ function diaryView() {
         node('p',target?'Concluir '+target.label+' · '+target.primary.filter(m=>progress.completed.includes(m.key)).length+'/5':'Toda a campanha principal concluída'));
     if(next)card.append(button('Continuar campanha',()=>{location.hash='missao/'+next.key;},'btn'));
     section.append(card);
+    appendReflections(section);
 }
 const expeditions=[
     ['Do deserto à promessa','travessia',['exodo',14,22],'exodo-3-5','travessia'],

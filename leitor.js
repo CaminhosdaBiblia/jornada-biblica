@@ -41,7 +41,7 @@ function readerLibrary() {
             location.hash=bibleHref(readerState.book,readerState.chapter,readerState.verse);
         }),
         shortcut('Orações',shortcutIcons.pray,()=>{location.hash='oracoes';}),
-        shortcut('Conexões',shortcutIcons.chain,()=>{location.hash='conexoes';}),
+        shortcut('Mapa das conexões',shortcutIcons.chain,()=>{location.hash='mapa-conexoes';}),
         shortcut('Caderno',shortcutIcons.note,()=>{location.hash='caderno';})
     );
     const search = node('input');

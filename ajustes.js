@@ -1,4 +1,4 @@
-const gameVersion='3.9.1';
+const gameVersion='4.0.0';
 
 async function installJourneyApp(status) {
     if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {

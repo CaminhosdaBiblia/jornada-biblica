@@ -1,9 +1,9 @@
 const prefix = 'caminhos-biblia:' + new URL(self.registration.scope).pathname + ':';
-const cacheKey = prefix + '3.9.1';
+const cacheKey = prefix + '4.0.0';
 const coreFiles = ['index.html','style.css','seletores.js','atividades.js','oracoes.js','caderno.js',
     'cartoes.js','cartoes-missoes.js','historia.js','campanha.js','trilhas.js','biblia.js','leitor.js',
-    'jogo.js','ajustes.js','manifest.webmanifest'];
-const optionalFiles = ['assets/moises-cesto.webp','assets/moises-descoberta.webp','assets/moises-reencontro.webp',
+    'jogo.js','jornadas.js','dupla.js','ajustes.js','manifest.webmanifest'];
+const optionalFiles = ['assets/jornada-nilo.webp','assets/jornada-mapa.webp','assets/jornada-caminho.webp','assets/moises-cesto.webp','assets/moises-descoberta.webp','assets/moises-reencontro.webp',
     'assets/cartao-floresta.webp','assets/cartao-marfim.webp','assets/devocional-jardim.webp','assets/prayer.webp',
     'LICENCA-BIBLIA-LIVRE.md','assets/icon-192.png','assets/icon-512.png','assets/capa-compartilhamento.jpg',
     ...['mapa','arca','diluvio','arco','travessia','ester','paulo','joao','mapa-paulo'].map(key=>'assets/'+key+'.webp')];

@@ -468,6 +468,24 @@ function render() {
     root.scrollTop=0;
     root.focus({preventScroll:true});
 }
+// Keep the navigation inside the visible area when Android resizes or pans it.
+const viewport = window.visualViewport;
+function fitAppViewport() {
+    const app = root.parentElement;
+    if (viewport && Math.abs(viewport.scale - 1) < 0.01 && viewport.height > 0) {
+        app.style.setProperty('--viewport-height', Math.floor(viewport.height) + 'px');
+        app.style.setProperty('--viewport-top', viewport.offsetTop + 'px');
+    } else {
+        app.style.removeProperty('--viewport-height');
+        app.style.removeProperty('--viewport-top');
+    }
+}
+fitAppViewport();
+viewport?.addEventListener('resize',fitAppViewport);
+viewport?.addEventListener('scroll',fitAppViewport);
+window.addEventListener('resize',fitAppViewport);
+window.addEventListener('pageshow',fitAppViewport);
+
 window.addEventListener('hashchange',render);
 render();
 startGameUpdates();

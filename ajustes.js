@@ -1,4 +1,4 @@
-const gameVersion='3.8.0';
+const gameVersion='3.8.1';
 const preferencesKey='caminhos-preferencias';
 let gamePreferences={narration:true,reducedMotion:false};
 try { gamePreferences={...gamePreferences,...JSON.parse(localStorage.getItem(preferencesKey))}; } catch {}

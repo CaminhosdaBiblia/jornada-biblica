@@ -71,3 +71,7 @@ Após a publicação, confira Ajustes > Verificar atualizações no jogo.
 
 - Início com próxima missão, progresso e ação de continuar em um cartão, seguido pelos quatro atalhos em duas linhas.
 - Ajustes com banner baixo, progresso no próprio cartão, preferências e aplicativo em pergaminho e versão no rodapé.
+
+## Versão 3.8.1
+
+- Ajuste da navegação inferior à área visível no Android.

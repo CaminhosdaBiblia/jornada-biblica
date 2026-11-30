@@ -75,3 +75,22 @@ Após a publicação, confira Ajustes > Verificar atualizações no jogo.
 ## Versão 3.8.1
 
 - Ajuste da navegação inferior à área visível no Android.
+
+## Versão 3.9.0
+
+- Convide para qualquer missão com arte, pergunta e link direto. Quem recebe
+  pode jogar pelo navegador ou instalar o aplicativo. Quando a missão ainda
+  está bloqueada, o convite abre o desafio sem conceder avanço na campanha.
+- Compartilhe a conquista depois de concluir a missão ou pelo álbum. O
+  progresso no cartão é opcional. Ao vencer as cinco missões de um livro,
+  abra o cartão de coleção na aba Conquistas.
+- Escolha um versículo da passagem na tela de resultado ou no álbum.
+- “O cesto no rio” e “Noé e a arca” têm histórias em três cartões. Compartilhe
+  uma cena ou as três juntas. O download da sequência gera um PNG com os
+  três cartões lado a lado.
+- O editor tem fundos alternativos, prévia e formatos quadrado e vertical.
+  Quando o navegador não oferece compartilhamento de arquivos, use o PNG
+  e copie o convite com o link.
+
+Publique todos os arquivos na mesma pasta do jogo. Os links de convite
+funcionam no endereço publicado assim que a nova versão estiver disponível.

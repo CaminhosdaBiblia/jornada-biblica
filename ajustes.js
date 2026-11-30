@@ -1,4 +1,15 @@
-const gameVersion='3.8.1';
+const gameVersion='3.9.0';
+
+async function installJourneyApp(status) {
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+        status.textContent='O jogo já está aberto como aplicativo.';return;
+    }
+    if (installation) {
+        const current=installation;installation=null;
+        try { await current.prompt();return; } catch {}
+    }
+    status.textContent='Abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. No Safari, use Compartilhar → Adicionar à Tela de Início.';
+}
 const preferencesKey='caminhos-preferencias';
 let gamePreferences={narration:true,reducedMotion:false};
 try { gamePreferences={...gamePreferences,...JSON.parse(localStorage.getItem(preferencesKey))}; } catch {}
@@ -89,16 +100,7 @@ function settingsView() {
     const status=node('p','','feedback');
     status.setAttribute('role','status');
     const controls=node('section','','settings-group');
-    controls.append(node('h2','Aplicativo'),button('Instalar aplicativo',async()=>{
-        if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
-            status.textContent='O jogo já está aberto como aplicativo.';return;
-        }
-        if (installation) {
-            const current=installation;installation=null;
-            try { await current.prompt();return; } catch {}
-        }
-        status.textContent='Abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. No Safari, use Compartilhar → Adicionar à Tela de Início.';
-    },'settings-row settings-action'),button('Verificar atualizações',async()=>{
+    controls.append(node('h2','Aplicativo'),button('Instalar aplicativo',()=>installJourneyApp(status),'settings-row settings-action'),button('Verificar atualizações',async()=>{
         status.textContent='Verificando…';status.textContent=await checkGameUpdate();
     },'settings-row settings-action'));
     controls.children[1].dataset.icon='↓';

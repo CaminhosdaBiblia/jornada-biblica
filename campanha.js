@@ -1659,6 +1659,7 @@ for (const [region, name, ref, question, answer, distractorA, distractorB, hint]
     })();
     missions.push({
         key:book+'-'+chapter+'-'+verse, region, name, mode, cover:book,
+        art:name==='O cesto no rio' ? 'moises-cesto' : undefined,
         intro:question, prompt, hint, options, solution, spots, ref,
         extra:related.filter(([c,v])=>c!==chapter||v!==verse).map(([c,v])=>[book,label,c,v]), explanation
     });

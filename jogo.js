@@ -128,11 +128,12 @@ function mapView(regionKey) {
     const next=button('Próximo livro →',()=>move(1),'btn secondary');
     booksNav.append(previous,next);
     const summary=node('h2','','campaign-book-title');
-    const status=node('p','','campaign-feedback');
+    const feedback=node('div','','campaign-feedback');
+    const status=node('div');
     status.setAttribute('role','status');
     const content=node('div');
     picker.append(label,select,booksNav);
-    section.append(picker,summary,status,content);
+    section.append(picker,summary,feedback,content);
 
     function move(delta) {
         const key=regions[regions.indexOf(select.value)+delta];
@@ -143,7 +144,8 @@ function mapView(regionKey) {
     }
     function showLock(mission, required) {
         status.textContent=lockMessage(mission,required);
-        status.scrollIntoView({block:'nearest'});
+        feedback.replaceChildren(status,button('Convidar para jogar',()=>showMissionInvite(mission),'btn secondary'));
+        feedback.scrollIntoView({block:'nearest'});
     }
     function draw() {
         const region=select.value;
@@ -153,7 +155,7 @@ function mapView(regionKey) {
         next.disabled=index===regions.length-1;
         const complete=book.primary.filter(m=>progress.completed.includes(m.key)).length;
         summary.textContent=book.label+' · '+complete+'/'+book.primary.length+' concluídas';
-        status.textContent='';
+        feedback.replaceChildren();
 
         const map=node('ol','','map region-map');
         map.setAttribute('aria-label','Missões de '+book.label);
@@ -219,7 +221,7 @@ function mapView(regionKey) {
     }
     select.addEventListener('change',chooseBook);
     draw();
-    return status;
+    return showLock;
 }
 function launch(mission) {
     const section = panel(mission.name);
@@ -228,6 +230,7 @@ function launch(mission) {
     const controls = node('div','', 'controls');
     controls.append(button(progress.drafts[mission.key] ? 'Continuar missão' : 'Começar missão',()=>{location.hash = 'jogar/' + mission.key;}),
         button('Ler ' + refLabel(mission.ref,false),()=>showReading(mission),'btn secondary'));
+    controls.append(button('Convidar para jogar',()=>showMissionInvite(mission),'btn secondary'));
     if (gamePreferences.narration && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
         controls.append(button('Ouvir introdução',()=>{
             const utterance = new SpeechSynthesisUtterance(mission.intro);
@@ -237,12 +240,35 @@ function launch(mission) {
     }
     section.append(controls);
 }
+function invitationView(mission) {
+    const section=panel(mission.name);
+    section.prepend(node('p','Convite para jogar','mode'));
+    const image=missionCardArt(mission);
+    const hero=node('div','','hero');
+    const illustration=node('img');
+    illustration.alt='';
+    illustration.src='./assets/'+image[1];
+    illustration.style.objectPosition=(image[4] ?? .5)*100+'% center';
+    hero.append(illustration);
+    section.append(hero,node('p',missionInviteQuestion(mission),'parchment'));
+    const controls=node('div','','controls');
+    const locked=Boolean(prerequisite(mission));
+    controls.append(button('Aceitar convite e jogar',()=>{
+        location.hash=(locked?'desafio/':'jogar/')+mission.key;
+    }),button('Instalar aplicativo',()=>{
+        installJourneyApp(status);
+    },'btn secondary'));
+    if(locked) section.append(node('p','Você pode jogar este desafio agora. O avanço da campanha segue a ordem das missões.','notice'));
+    const status=node('p','','feedback');
+    status.setAttribute('role','status');
+    section.append(controls,status);
+}
 function victory(mission, section, practice) {
     let expeditionFinished=false;
     if (practice==='expedition') {
         const state=currentExpedition();
         expeditionFinished=[0,2].includes(state.step)&&state.route[state.step===0?3:4]===mission.key&&completeExpedition(state);
-    } else recordReview(mission,false);
+    } else if (practice!=='invite') recordReview(mission,false);
     if (!practice) {
         if (!progress.completed.includes(mission.key)) {
             progress.completed.push(mission.key);
@@ -251,14 +277,16 @@ function victory(mission, section, practice) {
         delete progress.drafts[mission.key];persist();
     }
     updateHud();
-    section.replaceChildren(node('h1',practice==='expedition'?(expeditionFinished?'Etapa concluída':'Expedição atualizada'):practice?'Revisão concluída':'Missão concluída'),missionHero(mission),node('p',mission.explanation,'parchment'));
+    section.replaceChildren(node('h1',practice==='expedition'?(expeditionFinished?'Etapa concluída':'Expedição atualizada'):practice==='invite'?'Desafio concluído':practice?'Revisão concluída':'Missão concluída'),missionHero(mission),node('p',mission.explanation,'parchment'));
     const controls = node('div','', 'controls');
     const next = nextMission();
     if (practice==='expedition') controls.append(button('Voltar à expedição',()=>{location.hash='expedicao';}));
+    else if (practice==='invite') controls.append(button('Voltar ao convite',()=>{location.hash='convite/'+mission.key;}));
     else if (practice) controls.append(button('Voltar à revisão',()=>{location.hash='revisao';}));
     else if (next) controls.append(button('Próxima missão',()=>{location.hash = 'missao/' + next.key;}));
     controls.append(button('Ler a passagem',()=>showReading(mission),'btn secondary'),
         button('Abrir Álbum da Jornada',()=>{location.hash = 'conquistas';},'btn secondary'));
+    appendMissionResultCards(controls,mission,progress.completed.includes(mission.key));
     section.append(controls);
     section.querySelector('h1').tabIndex = -1;
     section.querySelector('h1').focus();
@@ -291,7 +319,7 @@ function placement(section, mission, practice) {
     section.append(board);
     const confirm = button('Confirmar ' + (mission.spots ? 'escolhas' : 'ordem'),()=>{
         if (values.every((value,i)=>value===mission.solution[i])) victory(mission,section,practice);
-        else {if(practice!=='expedition')recordReview(mission,true);feedback.textContent = 'Ainda há elementos fora do lugar. Você pode mudar a ordem ou pedir uma pista.';}
+        else {if(practice!=='expedition'&&practice!=='invite')recordReview(mission,true);feedback.textContent = 'Ainda há elementos fora do lugar. Você pode mudar a ordem ou pedir uma pista.';}
     });
     const reset = button('Limpar posições',()=>{
         values.fill(null);selected=undefined;save();
@@ -357,7 +385,7 @@ function quiz(section, mission, practice) {
     for (const [id,label] of mission.options) {
         answers.append(button(label,()=>{
             if (id===mission.solution) victory(mission,section,practice);
-            else {if(practice!=='expedition')recordReview(mission,true);feedback.textContent = 'Essa opção não corresponde à passagem. Tente novamente ou consulte o texto.';}
+            else {if(practice!=='expedition'&&practice!=='invite')recordReview(mission,true);feedback.textContent = 'Essa opção não corresponde à passagem. Tente novamente ou consulte o texto.';}
         }));
     }
     section.append(answers);
@@ -410,7 +438,7 @@ function album() {
     const achievements=node('div','','controls');
     for(const book of campaignBooks.values()){
         if(!book.primary.every(m=>progress.completed.includes(m.key)))continue;
-        achievements.append(button('Cartão · '+book.label+' concluído',()=>showVerseCard('5 de 5 missões concluídas',book.label+' concluído','Cartão da conquista'),'btn secondary'));
+        achievements.append(button('Cartão · '+book.label+' concluído',()=>showBookAchievement(book),'btn secondary'));
     }
     section.classList.add('list-screen');
     const shelf=scrollingList('Ilustrações e cartões');
@@ -419,6 +447,9 @@ function album() {
     for (const mission of missions) {
         if (!progress.completed.includes(mission.key)) continue;
         const card = node('article');card.append(missionImage(mission),node('h2',mission.name));
+        const actions=node('div','','album-card-actions');
+        appendMissionResultCards(actions,mission,true);
+        card.append(actions);
         gallery.append(card);
     }
     shelf.append(gallery.childElementCount ? gallery : node('p','Conclua sua primeira missão para guardar a ilustração no álbum.','parchment'));
@@ -431,10 +462,12 @@ function render() {
     document.querySelector('.picker-dialog[open]')?.close();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (reading.open) reading.close();
+    const cardDialog=document.getElementById('verse-card-dialog');
+    if (cardDialog.open) cardDialog.close();
     root.replaceChildren();
     const [view,key,chapter,verse] = location.hash.slice(1).split('/');
     const i = missions.findIndex(mission=>mission.key===key);
-    const navTarget = view==='caderno' ? 'biblia' : ['revisao','praticar'].includes(view) ? 'conquistas' : ['missao','jogar'].includes(view) ? 'jornada' : view || 'inicio';
+    const navTarget = view==='caderno' ? 'biblia' : ['revisao','praticar'].includes(view) ? 'conquistas' : ['missao','jogar','convite','desafio'].includes(view) ? 'jornada' : view || 'inicio';
     for (const link of document.querySelectorAll('nav a')) {
         if (link.hash === '#'+navTarget) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
@@ -457,12 +490,15 @@ function render() {
         if(mission&&[0,2].includes(state.step))play(mission,'expedition');
         else expeditionView();
     }
+    else if (view==='convite' && i>=0) invitationView(missions[i]);
+    else if (view==='convite') panel('Convite para missão indisponível');
+    else if (view==='desafio' && i>=0) play(missions[i],'invite');
     else if (i>=0 && unlocked(i) && view==='missao') launch(missions[i]);
     else if (i>=0 && unlocked(i) && view==='jogar') play(missions[i]);
     else if (i>=0 && unlocked(i) && view==='praticar' && review.has(key)) play(missions[i],true);
     else if (i>=0 && ['missao','jogar'].includes(view)) {
         const mission=missions[i];
-        mapView(mission.campaignBook).textContent=lockMessage(mission,prerequisite(mission));
+        mapView(mission.campaignBook)(mission,prerequisite(mission));
     }
     else home();
     root.scrollTop=0;
